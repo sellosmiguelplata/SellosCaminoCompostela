@@ -1,2674 +1,560 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stamp My Face – Camino de Santiago</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-night: #0c0d10;
-      --bg-elevated: #1b1e27;
-      --text-main: #f4f1ea;
-      --text-muted: #a8a29e;
-      --gold: #d4a238;
-      --gold-bright: #f2c96b;
-      --gold-glow: rgba(212, 162, 56, 0.18);
-      --border-subtle: rgba(255, 255, 255, 0.10);
-      --border-gold: rgba(212, 162, 56, 0.55);
-      --success-bg: rgba(16, 185, 129, 0.14);
-      --success-border: rgba(52, 211, 153, 0.45);
-      --success-text: #a7f3d0;
-      --error-bg: rgba(239, 68, 68, 0.14);
-      --error-border: rgba(248, 113, 113, 0.45);
-      --error-text: #fecaca;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sello Queue · Camino de Santiago</title>
+<style>
+:root{
+  --ink:#8a2222;
+  --bg0:#0d0f14;
+  --bg1:#161a22;
+  --card:#1e232e;
+  --card2:#272d3a;
+  --line:#343c4c;
+  --txt:#f2f4f8;
+  --txt-dim:#9aa4b8;
+  --gold:#d8b25f;
+  --ok:#2f9e6b;
+  --err:#d0534a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,var(--bg1) 0%,var(--bg0) 70%);
+  color:var(--txt);
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+button{font-family:inherit}
 
-    * {
-      box-sizing: border-box;
-    }
+.wrap{
+  width:100%;max-width:680px;margin:0 auto;
+  display:flex;flex-direction:column;gap:14px;
+}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{
+  font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);font-weight:800;
+}
+.tag{
+  font-size:.75rem;padding:4px 10px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);color:var(--txt-dim);font-weight:700;
+}
 
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+.langs{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+}
+.lang-btn{
+  background:var(--card);border:2px solid var(--line);color:var(--txt);
+  padding:8px 12px;border-radius:14px;font-size:1.5rem;cursor:pointer;
+  min-width:58px;min-height:48px;transition:.18s;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.lang-btn.active{
+  background:var(--ink);border-color:var(--gold);
+  box-shadow:0 0 16px rgba(216,178,95,.45);transform:scale(1.05);
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px 14px 44px;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(212, 162, 56, 0.18), transparent 48%),
-        var(--bg-night);
-      color: var(--text-main);
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-    }
+.card-box{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:0;text-align:center;font-weight:800}
+.sub{color:var(--txt-dim);text-align:center;font-size:.92rem;margin:0}
 
-    .card {
-      width: 100%;
-      max-width: 460px;
-      background: linear-gradient(180deg, rgba(25, 28, 36, 0.96) 0%, rgba(17, 19, 25, 0.98) 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      padding: 22px 18px 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      position: relative;
-      overflow: hidden;
-    }
+.upload-zone{
+  border:2px dashed var(--gold);border-radius:16px;padding:18px;
+  background:rgba(216,178,95,.05);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.upload-zone input[type="file"]{display:none}
+.preview-wrap{
+  width:180px;height:180px;border-radius:50%;overflow:hidden;
+  border:3px solid var(--gold);background:#fff;
+  display:none;align-items:center;justify-content:center;margin:4px auto;
+}
+.preview-wrap.show{display:flex}
+.preview-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.file-meta{font-size:.82rem;color:var(--txt-dim);word-break:break-all}
 
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-bright), var(--gold), transparent);
-    }
+.row-group{display:flex;flex-direction:column;gap:6px}
+.row-label{font-size:.85rem;font-weight:800;color:var(--gold)}
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+.color-pickers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.color-btn{
+  height:40px;border:2px solid var(--line);border-radius:12px;cursor:pointer;transition:.18s;
+}
+.color-btn.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,178,95,.3)}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
+.design-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.design-btn{
+  background:var(--card2);border:2px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:10px 6px;cursor:pointer;font-size:.82rem;font-weight:700;
+  text-align:center;transition:.18s;
+}
+.design-btn.sel{
+  border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 0 3px rgba(216,178,95,.25);
+}
 
-    .shell-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, rgba(212, 162, 56, 0.22), rgba(212, 162, 56, 0.06));
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+.qty-pickers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qty-btn{
+  background:var(--card2);border:2px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:8px 4px;cursor:pointer;text-align:center;transition:.18s;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.qty-btn strong{font-size:.95rem}
+.qty-btn span{font-size:.75rem;color:var(--gold);font-weight:700}
+.qty-btn.sel{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,178,95,.25);
+}
 
-    .brand-text h1 {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 1.18rem;
-      margin: 0;
-      color: var(--text-main);
-    }
+.pickup-pickers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pickup-btn{
+  background:var(--card2);border:2px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:10px 8px;font-size:.85rem;font-weight:800;
+  cursor:pointer;transition:.18s;
+}
+.pickup-btn.sel{
+  border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 0 3px rgba(216,178,95,.25);
+}
 
-    .brand-text .tag {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      margin-top: 2px;
-      display: block;
-    }
+.privacy-box{
+  display:flex;align-items:center;gap:12px;width:100%;
+  border:2px solid rgba(216,178,95,.55);padding:12px 14px;border-radius:14px;
+  background:var(--card2);cursor:pointer;transition:.18s;text-align:left;color:var(--txt);
+}
+.privacy-box.accepted{
+  border-color:var(--ok);background:rgba(47,158,107,.16);
+}
+.privacy-check{
+  width:24px;height:24px;min-width:24px;border-radius:8px;
+  border:2px solid var(--gold);background:var(--bg0);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;
+}
+.privacy-box.accepted .privacy-check{
+  background:var(--ok);border-color:var(--ok);
+}
+.privacy-text{font-size:.86rem;font-weight:700;line-height:1.3}
 
-    .lang-select {
-      padding: 7px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 0.84rem;
-      flex-shrink: 0;
-    }
+.btn{
+  border:none;border-radius:14px;cursor:pointer;font-weight:800;
+  padding:13px 18px;font-size:1rem;min-height:48px;
+  background:var(--ink);color:#fff;transition:transform .12s ease,opacity .2s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.ok{background:var(--ok);font-size:1.1rem;min-height:54px;width:100%}
 
-    .subtitle {
-      margin: 0 0 20px;
-      font-size: 0.88rem;
-      line-height: 1.48;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--gold);
-      padding: 11px 13px;
-      border-radius: 12px;
-    }
-
-    .step-section {
-      margin-bottom: 18px;
-    }
-
-    .step-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
-    }
-
-    .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--gold-glow);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      font-size: 0.96rem;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-    }
-
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px var(--gold-glow);
-    }
-
-    .marco-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .marco-option {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 8px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-    }
-
-    .marco-option input[type="radio"] {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .marco-frame-box {
-      width: 88px;
-      height: 88px;
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .marco-option img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .marco-option span {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .marco-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.12);
-    }
-
-    .marco-option:has(input[type="radio"]:checked) span {
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .color-option {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 4px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .color-option input[type="radio"] {
-      display: none;
-    }
-
-    .swatch {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-    }
-
-    .color-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.12);
-      color: var(--text-main);
-    }
-
-    .qty-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .qty-option {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 9px 2px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-    }
-
-    .qty-option input[type="radio"] {
-      display: none;
-    }
-
-    .qty-option strong {
-      font-size: 0.9rem;
-    }
-
-    .qty-option span {
-      font-size: 0.74rem;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .qty-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-    }
-
-    .pickup-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .pickup-option {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 8px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .pickup-option input[type="radio"] {
-      display: none;
-    }
-
-    .pickup-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      color: var(--gold-bright);
-    }
-
-    .photo-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .photo-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 14px 10px;
-      border: 1px dashed rgba(212, 162, 56, 0.42);
-      border-radius: 15px;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.82rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .file-badge.visible {
-      display: flex;
-    }
-
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #preview-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
-    }
-
-    .preview-caption {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    #previewCanvas {
-      width: 200px;
-      height: 200px;
-      max-width: 100%;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: #ffffff;
-      display: inline-block;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 15px 16px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 0.88rem;
-      display: none;
-      line-height: 1.45;
-    }
-
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-    }
-
-    .footer-note {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-  </style>
+.status-msg{
+  padding:12px 14px;border-radius:12px;font-size:.88rem;font-weight:700;
+  display:none;line-height:1.35;
+}
+.status-msg.show{display:block}
+.status-msg.ok{background:rgba(47,158,107,.18);border:1px solid var(--ok);color:#a7f3d0}
+.status-msg.err{background:rgba(208,83,74,.2);border:1px solid var(--err);color:#fecaca}
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
-
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
-    </div>
-
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
-
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" crossorigin="anonymous" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" crossorigin="anonymous" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" crossorigin="anonymous" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" crossorigin="anonymous" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="065f46" />
-            <span class="swatch" style="background:#065f46;"></span>
-            <span id="col-green">Verde</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">4</span>
-          <span id="lbl-qty">Cantidad de sellos</span>
-        </div>
-        <div class="qty-grid">
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="1" data-price="4" checked />
-            <strong>1x</strong>
-            <span>4 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="2" data-price="8" />
-            <strong>2x</strong>
-            <span>8 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="3" data-price="11" />
-            <strong>3x</strong>
-            <span>11 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="4" data-price="14" />
-            <strong>4x</strong>
-            <span>14 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="5" data-price="16" />
-            <strong>5x</strong>
-            <span>16 €</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">5</span>
-          <span id="lbl-pickup">¿Cuándo lo recogerás?</span>
-        </div>
-        <div class="pickup-grid">
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="HOY" checked />
-            <span id="txt-now">⚡ Hoy en mostrador</span>
-          </label>
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="MANANA" />
-            <span id="txt-tomorrow">📅 Mañana</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">6</span>
-          <span id="lbl-photo">Tu retrato (selfie o galería)</span>
-        </div>
-
-        <input type="file" id="foto-camera" class="hidden-input" accept="image/*" capture="user" />
-        <input type="file" id="foto-gallery" class="hidden-input" accept="image/*" />
-
-        <div class="photo-actions">
-          <button type="button" class="photo-btn" id="btn-camera">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-              <circle cx="12" cy="13" r="3"/>
-            </svg>
-            <span id="txt-cam">Hacer selfie</span>
-          </button>
-
-          <button type="button" class="photo-btn" id="btn-gallery">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-            <span id="txt-gal">Subir foto</span>
-          </button>
-        </div>
-
-        <div class="file-badge" id="file-badge">
-          <span id="file-name-text">Foto lista</span>
-          <button type="button" class="clear-file" id="clear-file" title="Quitar">✕</button>
-        </div>
-
-        <div id="preview-box">
-          <div class="preview-caption" id="txt-preview-cap">
-            Vista previa de borrador · El sello final se imprime en alta resolución
-          </div>
-          <canvas id="previewCanvas" width="240" height="240" oncontextmenu="return false;"></canvas>
-        </div>
-      </div>
-
-      <button type="submit" class="submit-btn" id="submit-btn">Enviar a producción · 4 €</button>
-      <div id="status" class="status"></div>
-    </form>
-
-    <div class="footer-note" id="txt-footer">
-      Buen Camino · Abona y recoge tu sello en nuestro punto de estampación
-  
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.10);
-    }
-
-    .photo-btn:active {
-      transform: scale(0.98);
-    }
-
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .file-badge.visible {
-      display: flex;
-    }
-
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      padding: 0 4px;
-    }
-
-    .clear-file:hover {
-      color: var(--text-main);
-    }
-
-    #preview-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
-    }
-
-    .preview-caption {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    #previewCanvas {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: #ffffff;
-      display: inline-block;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 10px 26px rgba(212, 162, 56, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
-
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
-    </div>
-
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
-
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" crossorigin="anonymous" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" crossorigin="anonymous" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" crossorigin="anonymous" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" crossorigin="anonymous" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="065f46" />
-            <span class="swatch" style="background:#065f46;"></span>
-            <span id="col-green">Verde</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">4</span>
-          <span id="lbl-qty">Cantidad de sellos</span>
-        </div>
-        <div class="qty-grid">
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="1" data-price="4" checked />
-            <strong>1x</strong>
-            <span>4 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="2" data-price="8" />
-            <strong>2x</strong>
-            <span>8 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="3" data-price="11" />
-            <strong>3x</strong>
-            <span>11 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="4" data-price="14" />
-            <strong>4x</strong>
-            <span>14 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="5" data-price="16" />
-            <strong>5x</strong>
-            <span>16 €</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">5</span>
-          <span id="lbl-pickup">¿Cuándo lo recogerás?</span>
-        </div>
-        <div class="pickup-grid">
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="HOY" checked />
-            <span id="txt-now">⚡ Hoy en mostrador</span>
-          </label>
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="MANANA" />
-            <span id="txt-tomorrow">📅 Mañana</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">6</span>
-          <span id="lbl-photo">Tu retrato (selfie o galería)</span>
-        </div>
-
-        <input type="file" id="foto-camera" class="hidden-input" accept="image/*" capture="user" />
-        <input type="file" id="foto-gallery" class="hidden-input" accept="image/*" />
-
-        <div class="photo-actions">
-          <button type="button" class="photo-btn" id="btn-camera">
-         );
-      color: var(--text-main);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .qty-option input[type="radio"] {
-      display: none;
-    }
-
-    .qty-option strong {
-      font-size: 0.92rem;
-    }
-
-    .qty-option span {
-      font-size: 0.76rem;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .qty-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .pickup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .pickup-option {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 10px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .pickup-option input[type="radio"] {
-      display: none;
-    }
-
-    .pickup-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      color: var(--gold-bright);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .photo-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .photo-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 14px 10px;
-      border: 1px dashed rgba(212, 162, 56, 0.42);
-      border-radius: 15px;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-    }
-
-    .photo-btn:hover {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.10);
-    }
-
-    .photo-btn:active {
-      transform: scale(0.98);
-    }
-
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .file-badge.visible {
-      display: flex;
-    }
-
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      padding: 0 4px;
-    }
-
-    .clear-file:hover {
-      color: var(--text-main);
-    }
-
-    #preview-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
-    }
-
-    .preview-caption {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    #previewCanvas {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: #ffffff;
-      display: inline-block;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 10px 26px rgba(212, 162, 56, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-  </style>
-</head>
-<body class="locked">
-  <div id="dayLockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-    <div class="lock-card">
-      <h2 id="lockTitle">Acceso del día · Piloto</h2>
-      <p id="lockDesc">Introduce la clave del día (formato <b>DDMMYYYY</b>, ej. hoy).</p>
-      <input type="text" inputmode="numeric" maxlength="10" id="dayPassInput" class="lock-input" placeholder="DDMMYYYY" autocomplete="off" />
-      <button type="button" id="btnUnlockDay" class="lock-btn" onclick="smfSubmitUnlock()">Entrar</button>
-      <div id="lockError" class="lock-error"></div>
-    </div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Ultreia et Suseia</div>
+    <div class="tag">SELLO QUEUE</div>
   </div>
 
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
-
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
-    </div>
-
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
-
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" crossorigin="anonymous" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" crossorigin="anonymous" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" crossorigin="anonymous" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" crossorigin="anonymous" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
-
-          <label cla);
-      color: var(--text-main);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .qty-option input[type="radio"] {
-      display: none;
-    }
-
-    .qty-option strong {
-      font-size: 0.92rem;
-    }
-
-    .qty-option span {
-      font-size: 0.76rem;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .qty-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .pickup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .pickup-option {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 10px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .pickup-option input[type="radio"] {
-      display: none;
-    }
-
-    .pickup-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      color: var(--gold-bright);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .photo-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .photo-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 14px 10px;
-      border: 1px dashed rgba(212, 162, 56, 0.42);
-      border-radius: 15px;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-    }
-
-    .photo-btn:hover {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.10);
-    }
-
-    .photo-btn:active {
-      transform: scale(0.98);
-    }
-
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .file-badge.visible {
-      display: flex;
-    }
-
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      padding: 0 4px;
-    }
-
-    .clear-file:hover {
-      color: var(--text-main);
-    }
-
-    #preview-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
-    }
-
-    .preview-caption {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    #previewCanvas {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: #ffffff;
-      display: inline-block;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 10px 26px rgba(212, 162, 56, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-  </style>
-</head>
-<body class="locked">
-  <div id="dayLockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-    <div class="lock-card">
-      <h2 id="lockTitle">Acceso del día · Piloto</h2>
-      <p id="lockDesc">Introduce la clave del día (formato <b>DDMMYYYY</b>, ej. hoy).</p>
-      <input type="text" inputmode="numeric" maxlength="10" id="dayPassInput" class="lock-input" placeholder="DDMMYYYY" autocomplete="off" />
-      <button type="button" id="btnUnlockDay" class="lock-btn">Entrar</button>
-      <div id="lockError" class="lock-error"></div>
-    </div>
+  <div class="langs" id="langBar">
+    <button type="button" class="lang-btn active" data-lang="es" title="Español">🇪🇸</button>
+    <button type="button" class="lang-btn" data-lang="gb" title="English">🇬🇧</button>
+    <button type="button" class="lang-btn" data-lang="de" title="Deutsch">🇩🇪</button>
+    <button type="button" class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
+    <button type="button" class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
+    <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
+    <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
   </div>
 
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
+  <div class="card-box">
+    <h1 data-t="title">Sello Queue · Pedido con Foto</h1>
+    <p class="sub" data-t="subtitle">Sube una imagen desde tu dispositivo y configura tu sello.</p>
 
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
+    <div class="upload-zone">
+      <input type="file" id="photoInput" accept="image/*">
+      <button type="button" class="btn" id="btnPickPhoto" data-t="choosePhoto">📁 Subir foto</button>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" alt="Vista previa">
+      </div>
+      <div class="file-meta" id="fileMeta" data-t="noPhotoYet">Ninguna imagen seleccionada</div>
     </div>
 
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
-
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
+    <div class="row-group">
+      <div class="row-label" data-t="lblColor">Color</div>
+      <div class="color-pickers" id="colorPickers">
+        <button type="button" class="color-btn sel" data-color="#8a2222" style="background:#8a2222"></button>
+        <button type="button" class="color-btn" data-color="#1e3a8a" style="background:#1e3a8a"></button>
+        <button type="button" class="color-btn" data-color="#065f46" style="background:#065f46"></button>
+        <button type="button" class="color-btn" data-color="#111827" style="background:#111827"></button>
       </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" crossorigin="anonymous" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" crossorigin="anonymous" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" crossorigin="anonymous" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" crossorigin="anonymous" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
-
-          <label class="color-option">
-         or: var(--text-main);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .qty-option input[type="radio"] {
-      display: none;
-    }
-
-    .qty-option strong {
-      font-size: 0.92rem;
-    }
-
-    .qty-option span {
-      font-size: 0.76rem;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .qty-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .pickup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .pickup-option {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 10px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      cursor: pointer;
-      background: var(--bg-elevated);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .pickup-option input[type="radio"] {
-      display: none;
-    }
-
-    .pickup-option:has(input[type="radio"]:checked) {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.14);
-      color: var(--gold-bright);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .photo-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .photo-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 14px 10px;
-      border: 1px dashed rgba(212, 162, 56, 0.42);
-      border-radius: 15px;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-    }
-
-    .photo-btn:hover {
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.10);
-    }
-
-    .photo-btn:active {
-      transform: scale(0.98);
-    }
-
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .file-badge.visible {
-      display: flex;
-    }
-
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      padding: 0 4px;
-    }
-
-    .clear-file:hover {
-      color: var(--text-main);
-    }
-
-    #preview-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
-    }
-
-    .preview-caption {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    #previewCanvas {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: #ffffff;
-      display: inline-block;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 10px 26px rgba(212, 162, 56, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-  </style>
-</head>
-<body class="locked">
-  <div id="dayLockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-    <div class="lock-card">
-      <h2 id="lockTitle">Acceso del día · Piloto</h2>
-      <p id="lockDesc">Introduce la clave del día (formato <b>DDMMYYYY</b>, ej. hoy).</p>
-      <input type="text" inputmode="numeric" maxlength="8" id="dayPassInput" class="lock-input" placeholder="DDMMYYYY" autocomplete="off" />
-      <button type="button" id="btnUnlockDay" class="lock-btn">Entrar</button>
-      <div id="lockError" class="lock-error"></div>
     </div>
+
+    <div class="row-group">
+      <div class="row-label" data-t="lblDesign">Diseño</div>
+      <div class="design-grid" id="designGrid">
+        <button type="button" class="design-btn sel" data-file="marco1.jpg" data-key="opt1">Sello 1</button>
+        <button type="button" class="design-btn" data-file="marco2.jpg" data-key="opt2">Sello 2</button>
+        <button type="button" class="design-btn" data-file="marco3.jpg" data-key="opt3">Sello 3</button>
+        <button type="button" class="design-btn" data-file="marco4.jpg" data-key="opt4">Sello 4</button>
+      </div>
+    </div>
+
+    <div class="row-group">
+      <div class="row-label" data-t="lblQty">Copias</div>
+      <div class="qty-pickers" id="qtyPickers">
+        <button type="button" class="qty-btn sel" data-qty="1" data-price="4"><strong>1x</strong><span>4 €</span></button>
+        <button type="button" class="qty-btn" data-qty="2" data-price="8"><strong>2x</strong><span>8 €</span></button>
+        <button type="button" class="qty-btn" data-qty="3" data-price="11"><strong>3x</strong><span>11 €</span></button>
+        <button type="button" class="qty-btn" data-qty="4" data-price="14"><strong>4x</strong><span>14 €</span></button>
+        <button type="button" class="qty-btn" data-qty="5" data-price="16"><strong>5x</strong><span>16 €</span></button>
+      </div>
+    </div>
+
+    <div class="row-group">
+      <div class="row-label" data-t="lblPickup">Entrega</div>
+      <div class="pickup-pickers" id="pickupPickers">
+        <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Ahora mismo</button>
+        <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow">📅 Recoger mañana</button>
+      </div>
+    </div>
+
+    <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false">
+      <span class="privacy-check" id="privacyMark"></span>
+      <span class="privacy-text" data-t="privacy">Acepto el tratamiento de mi imagen para crear el sello (Protección de datos).</span>
+    </button>
+
+    <button type="button" class="btn ok" id="btnSubmit" disabled>
+      <span data-t="sendOrder">Enviar pedido</span> · <span id="priceTag">4 €</span>
+    </button>
+
+    <div class="status-msg" id="statusMsg"></div>
   </div>
+</div>
 
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
+<script>
+const CONFIG = {
+  QUEUE_WEBHOOK_URL: "https://hook.eu1.make.com/phiridpll24la7dvtru2ezv45fkvxc5p",
+  DEFAULT_LANG: "es",
+  DEFAULT_COLOR: "#8a2222",
+  DEFAULT_STYLE: "marco1.jpg"
+};
 
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
-    </div>
+const I18N = {
+  es: {
+    title: "Sello Queue · Pedido con Foto",
+    subtitle: "Sube una imagen desde tu dispositivo y configura tu sello.",
+    choosePhoto: "📁 Subir foto",
+    noPhotoYet: "Ninguna imagen seleccionada",
+    lblColor: "Color",
+    lblDesign: "Diseño",
+    opt1: "Sello 1", opt2: "Sello 2", opt3: "Sello 3", opt4: "Sello 4",
+    lblQty: "Copias",
+    lblPickup: "Entrega",
+    pickupNow: "⚡ Ahora mismo",
+    pickupTomorrow: "📅 Recoger mañana",
+    privacy: "Acepto el tratamiento de mi imagen para crear el sello (Protección de datos).",
+    sendOrder: "Enviar pedido",
+    errNeedPhotoAndPrivacy: "Sube una foto y acepta la protección de datos para continuar.",
+    errSend: "No se pudo enviar el pedido. Inténtalo de nuevo.",
+    sending: "Enviando pedido…",
+    sentOk: "¡Buen Camino! Pedido enviado correctamente."
+  },
+  gb: {
+    title: "Sello Queue · Photo Order",
+    subtitle: "Upload an image from your device and configure your stamp.",
+    choosePhoto: "📁 Upload photo",
+    noPhotoYet: "No image selected",
+    lblColor: "Color",
+    lblDesign: "Design",
+    opt1: "Stamp 1", opt2: "Stamp 2", opt3: "Stamp 3", opt4: "Stamp 4",
+    lblQty: "Copies",
+    lblPickup: "Pickup",
+    pickupNow: "⚡ Right now",
+    pickupTomorrow: "📅 Pick up tomorrow",
+    privacy: "I agree to the processing of my photo to create the stamp (Data protection).",
+    sendOrder: "Send order",
+    errNeedPhotoAndPrivacy: "Please upload a photo and accept data protection to continue.",
+    errSend: "Could not send order. Please try again.",
+    sending: "Sending order…",
+    sentOk: "Buen Camino! Order sent successfully."
+  },
+  de: {
+    title: "Sello Queue · Bestellung mit Foto",
+    subtitle: "Lade ein Bild von deinem Gerät hoch und wähle deine Optionen.",
+    choosePhoto: "📁 Foto hochladen",
+    noPhotoYet: "Noch kein Bild ausgewählt",
+    lblColor: "Farbe",
+    lblDesign: "Motiv",
+    opt1: "Stempel 1", opt2: "Stempel 2", opt3: "Stempel 3", opt4: "Stempel 4",
+    lblQty: "Anzahl",
+    lblPickup: "Abholung",
+    pickupNow: "⚡ Sofort",
+    pickupTomorrow: "📅 Morgen abholen",
+    privacy: "Ich stimme der Verarbeitung meines Fotos zur Stempelerstellung zu (Datenschutz).",
+    sendOrder: "Bestellung senden",
+    errNeedPhotoAndPrivacy: "Bitte lade ein Foto hoch und bestätige den Datenschutz.",
+    errSend: "Senden fehlgeschlagen. Bitte erneut versuchen.",
+    sending: "Bestellung wird gesendet…",
+    sentOk: "Buen Camino! Bestellung erfolgreich gesendet."
+  },
+  fr: {
+    title: "Sello Queue · Commande avec photo",
+    subtitle: "Téléverse une image depuis ton appareil et choisis tes options.",
+    choosePhoto: "📁 Téléverser une photo",
+    noPhotoYet: "Aucune image sélectionnée",
+    lblColor: "Couleur",
+    lblDesign: "Modèle",
+    opt1: "Tampon 1", opt2: "Tampon 2", opt3: "Tampon 3", opt4: "Tampon 4",
+    lblQty: "Copies",
+    lblPickup: "Retrait",
+    pickupNow: "⚡ Maintenant",
+    pickupTomorrow: "📅 Retrait demain",
+    privacy: "J'accepte le traitement de ma photo pour créer le tampon (Protection des données).",
+    sendOrder: "Envoyer la commande",
+    errNeedPhotoAndPrivacy: "Téléverse une photo et accepte la protection des données.",
+    errSend: "Échec de l'envoi. Réessaie.",
+    sending: "Envoi en cours…",
+    sentOk: "Buen Camino ! Commande envoyée."
+  },
+  pt: {
+    title: "Sello Queue · Pedido com foto",
+    subtitle: "Envie uma imagem do seu dispositivo e configure seu carimbo.",
+    choosePhoto: "📁 Enviar foto",
+    noPhotoYet: "Nenhuma imagem selecionada",
+    lblColor: "Cor",
+    lblDesign: "Modelo",
+    opt1: "Carimbo 1", opt2: "Carimbo 2", opt3: "Carimbo 3", opt4: "Carimbo 4",
+    lblQty: "Cópias",
+    lblPickup: "Entrega",
+    pickupNow: "⚡ Agora mesmo",
+    pickupTomorrow: "📅 Retirar amanhã",
+    privacy: "Aceito o tratamento da minha foto para criar o carimbo (Proteção de dados).",
+    sendOrder: "Enviar pedido",
+    errNeedPhotoAndPrivacy: "Envie uma foto e aceite a proteção de dados para continuar.",
+    errSend: "Não foi possível enviar o pedido. Tente novamente.",
+    sending: "Enviando pedido…",
+    sentOk: "Buen Camino! Pedido enviado com sucesso."
+  },
+  cn: {
+    title: "Sello Queue · 上传照片下单",
+    subtitle: "从设备上传图片并设置您的印章选项。",
+    choosePhoto: "📁 上传照片",
+    noPhotoYet: "尚未选择图片",
+    lblColor: "颜色",
+    lblDesign: "样式",
+    opt1: "印章 1", opt2: "印章 2", opt3: "印章 3", opt4: "印章 4",
+    lblQty: "数量",
+    lblPickup: "取件方式",
+    pickupNow: "⚡ 立即取件",
+    pickupTomorrow: "📅 明天取件",
+    privacy: "我同意处理我的照片以制作印章（数据保护）。",
+    sendOrder: "提交订单",
+    errNeedPhotoAndPrivacy: "请先上传照片并同意数据保护条款。",
+    errSend: "发送失败，请重试。",
+    sending: "正在发送订单…",
+    sentOk: "一路平安！订单已成功发送。"
+  },
+  ua: {
+    title: "Sello Queue · Замовлення з фото",
+    subtitle: "Завантажте фото зі свого пристрою та налаштуйте печатку.",
+    choosePhoto: "📁 Завантажити фото",
+    noPhotoYet: "Фото не вибрано",
+    lblColor: "Колір",
+    lblDesign: "Дизайн",
+    opt1: "Печатка 1", opt2: "Печатка 2", opt3: "Печатка 3", opt4: "Печатка 4",
+    lblQty: "Кількість",
+    lblPickup: "Отримання",
+    pickupNow: "⚡ Зараз",
+    pickupTomorrow: "📅 Забрати завтра",
+    privacy: "Я погоджуюся на обробку мого фото для створення печатки (Захист даних).",
+    sendOrder: "Надіслати замовлення",
+    errNeedPhotoAndPrivacy: "Завантажте фото та погодьтеся із захистом даних.",
+    errSend: "Не вдалося надіслати. Спробуйте ще раз.",
+    sending: "Надсилання…",
+    sentOk: "Buen Camino! Замовлення успішно надіслано."
+  }
+};
 
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
+const $ = id => document.getElementById(id);
 
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
-      </div>
+const state = {
+  lang: CONFIG.DEFAULT_LANG,
+  file: null,
+  photoDate: todayISO(),
+  color: CONFIG.DEFAULT_COLOR,
+  style: CONFIG.DEFAULT_STYLE,
+  qty: 1,
+  price: 4,
+  pickup: "HOY",
+  privacy: false,
+  submitting: false
+};
 
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" crossorigin="anonymous" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
+function todayISO(){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" crossorigin="anonymous" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
+function T(key){
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+}
 
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" crossorigin="anonymous" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
+function setLang(lang){
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+  document.querySelectorAll("[data-t]").forEach(el => {
+    el.textContent = T(el.getAttribute("data-t"));
+  });
+  if(state.file){
+    $("fileMeta").textContent = `${state.file.name} (${state.photoDate})`;
+  }
+}
 
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" crossorigin="anonymous" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
+function updateSubmitState(){
+  $("btnSubmit").disabled = !state.file || !state.privacy || state.submitting;
+}
 
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
+function showStatus(type, msg){
+  const el = $("statusMsg");
+  el.className = `status-msg show ${type}`;
+  el.textContent = msg;
+}
 
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
+function hideStatus(){
+  const el = $("statusMsg");
+  el.className = "status-msg";
+  el.textContent = "";
+}
 
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => setLang(btn.dataset.lang));
+});
 
-          <label class="color-option">
-            <input typ
-      border-color: var(--gold);
-      background: rgba(212, 162, 56, 0.10);
-    }
+$("btnPickPhoto").addEventListener("click", () => $("photoInput").click());
 
-    .photo-btn:active {
-      transform: scale(0.98);
-    }
+$("photoInput").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  state.file = file;
+  state.photoDate = file.lastModified
+    ? new Date(file.lastModified).toISOString().slice(0, 10)
+    : todayISO();
 
-    .photo-btn svg {
-      width: 22px;
-      height: 22px;
-      color: var(--gold-bright);
-    }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $("previewImg").src = ev.target.result;
+    $("previewWrap").classList.add("show");
+  };
+  reader.readAsDataURL(file);
 
-    .hidden-input {
-      display: none;
-    }
+  $("fileMeta").textContent = `${file.name} (${state.photoDate})`;
+  hideStatus();
+  updateSubmitState();
+});
 
-    .file-badge {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(212, 162, 56, 0.12);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-bright);
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+document.querySelectorAll(".color-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.color = btn.dataset.color;
+    document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("sel"));
+    btn.classList.add("sel");
+  });
+});
 
-    .file-badge.visible {
-      display: flex;
-    }
+document.querySelectorAll(".design-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.style = btn.dataset.file;
+    document.querySelectorAll(".design-btn").forEach(b => b.classList.remove("sel"));
+    btn.classList.add("sel");
+  });
+});
 
-    .clear-file {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      padding: 0 4px;
-    }
+document.querySelectorAll(".qty-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.qty = parseInt(btn.dataset.qty, 10);
+    state.price = parseInt(btn.dataset.price, 10);
+    $("priceTag").textContent = `${state.price} €`;
+    document.querySelectorAll(".qty-btn").forEach(b => b.classList.remove("sel"));
+    btn.classList.add("sel");
+  });
+});
 
-    .clear-file:hover {
-      color: var(--text-main);
-    }
+document.querySelectorAll(".pickup-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.pickup = btn.dataset.pickup;
+    document.querySelectorAll(".pickup-btn").forEach(b => b.classList.remove("sel"));
+    btn.classList.add("sel");
+  });
+});
 
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #12100c;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 10px 26px rgba(212, 162, 56, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
+$("privacyBtn").addEventListener("click", () => {
+  state.privacy = !state.privacy;
+  $("privacyBtn").classList.toggle("accepted", state.privacy);
+  $("privacyBtn").setAttribute("aria-pressed", state.privacy ? "true" : "false");
+  $("privacyMark").textContent = state.privacy ? "✓" : "";
+  hideStatus();
+  updateSubmitState();
+});
 
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
+$("btnSubmit").addEventListener("click", async () => {
+  if(!state.file || !state.privacy){
+    showStatus("err", T("errNeedPhotoAndPrivacy"));
+    return;
+  }
+  state.submitting = true;
+  updateSubmitState();
+  showStatus("ok", T("sending"));
 
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+  const colorClean = state.color.replace("#", "");
+  const baseName = state.style.replace(/\.[^.]+$/, "");
+  const fileName = `QUEUE_${state.pickup}_${baseName}_${colorClean}_x${state.qty}.jpg`;
 
-    .status {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      display: none;
-      line-height: 1.5;
-    }
+  const fd = new FormData();
+  fd.append("canal", "QUEUE");
+  fd.append("recogida", state.pickup);
+  fd.append("cantidad", String(state.qty));
+  fd.append("precio", String(state.price));
+  fd.append("nombre", fileName);
+  fd.append("archivo_nombre", fileName);
+  fd.append("estilo", state.style);
+  fd.append("color", colorClean);
+  fd.append("idioma", state.lang);
+  fd.append("fecha", state.photoDate);
+  fd.append("privacidad", "true");
+  fd.append("foto", state.file, fileName);
 
-    .status.ok {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .status.err {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-      border: 1px solid var(--error-border);
-    }
-
-    .status-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .status-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.8rem;
-      opacity: 0.92;
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">
-        <div class="shell-badge" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.8 0-9-3.2-9-8.2C3 7.2 7 4 12 4s9 3.2 9 7.8c0 5-4.2 8.2-9 8.2Z"/>
-            <path d="M12 20V4"/>
-            <path d="M12 20 6.8 5.6"/>
-            <path d="M12 20 17.2 5.6"/>
-            <path d="M12 20 3.6 10.5"/>
-            <path d="M12 20 20.4 10.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>Stamp My Face</h1>
-          <span class="tag" id="txt-tag">Camino de Santiago · Sello Peregrino</span>
-        </div>
-      </div>
-
-      <select id="idioma" class="lang-select" aria-label="Language">
-        <option value="es" selected>ES</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-      </select>
-    </div>
-
-    <p class="subtitle" id="txt-sub">
-      Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.
-    </p>
-
-    <form id="stamp-form">
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <span id="lbl-name">Nombre del peregrino</span>
-        </div>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej. Alex / María" required />
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <span id="lbl-frame">Elige el diseño de tu marco</span>
-        </div>
-        <div class="marco-grid">
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco1.jpg" checked />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco1.jpg" alt="Diseño 1" />
-            </div>
-            <span id="st-1">Diseño 1</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco2.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco2.jpg" alt="Diseño 2" />
-            </div>
-            <span id="st-2">Diseño 2</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco3.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco3.jpg" alt="Diseño 3" />
-            </div>
-            <span id="st-3">Diseño 3</span>
-          </label>
-
-          <label class="marco-option">
-            <input type="radio" name="estilo" value="marco4.jpg" />
-            <div class="marco-frame-box">
-              <img src="https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/marco4.jpg" alt="Diseño 4" />
-            </div>
-            <span id="st-4">Diseño 4</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <span id="lbl-color">Color de tinta del sello</span>
-        </div>
-        <div class="color-grid">
-          <label class="color-option">
-            <input type="radio" name="color" value="111827" checked />
-            <span class="swatch" style="background:#111827;"></span>
-            <span id="col-black">Negro</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="1e3a8a" />
-            <span class="swatch" style="background:#1e3a8a;"></span>
-            <span id="col-blue">Azul</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="7f1d1d" />
-            <span class="swatch" style="background:#7f1d1d;"></span>
-            <span id="col-red">Rojo</span>
-          </label>
-
-          <label class="color-option">
-            <input type="radio" name="color" value="065f46" />
-            <span class="swatch" style="background:#065f46;"></span>
-            <span id="col-green">Verde</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">4</span>
-          <span id="lbl-qty">Cantidad de sellos</span>
-        </div>
-        <div class="qty-grid">
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="1" data-price="4" checked />
-            <strong>1x</strong>
-            <span>4 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="2" data-price="8" />
-            <strong>2x</strong>
-            <span>8 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="3" data-price="11" />
-            <strong>3x</strong>
-            <span>11 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="4" data-price="14" />
-            <strong>4x</strong>
-            <span>14 €</span>
-          </label>
-          <label class="qty-option">
-            <input type="radio" name="cantidad" value="5" data-price="16" />
-            <strong>5x</strong>
-            <span>16 €</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">5</span>
-          <span id="lbl-pickup">¿Cuándo lo recogerás?</span>
-        </div>
-        <div class="pickup-grid">
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="HOY" checked />
-            <span id="txt-now">⚡ Hoy en mostrador</span>
-          </label>
-          <label class="pickup-option">
-            <input type="radio" name="recogida" value="MANANA" />
-            <span id="txt-tomorrow">📅 Mañana</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="step-section">
-        <div class="step-title">
-          <span class="step-num">6</span>
-          <span id="lbl-photo">Tu retrato (selfie o galería)</span>
-        </div>
-
-        <input type="file" id="foto-camera" class="hidden-input" accept="image/*" capture="user" />
-        <input type="file" id="foto-gallery" class="hidden-input" accept="image/*" />
-
-        <div class="photo-actions">
-          <button type="button" class="photo-btn" id="btn-camera">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-              <circle cx="12" cy="13" r="3"/>
-            </svg>
-            <span id="txt-cam">Hacer selfie</span>
-          </button>
-
-          <button type="button" class="photo-btn" id="btn-gallery">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-            <span id="txt-gal">Subir foto</span>
-          </button>
-        </div>
-
-        <div class="file-badge" id="file-badge">
-          <span id="file-name-text">Foto lista</span>
-          <button type="button" class="clear-file" id="clear-file" title="Quitar">✕</button>
-        </div>
-      </div>
-
-      <button type="submit" class="submit-btn" id="submit-btn">Enviar · 4 €</button>
-      <div id="status" class="status"></div>
-    </form>
-
-    <div class="footer-note" id="txt-footer">
-      Buen Camino · Abona y recoge tu sello en nuestro punto de estampación
-    </div>
-  </div>
-
-  <script>
-    const WEBHOOK_URL = "https://hook.eu1.make.com/phiridpll24la7dvtru2ezv45fkvxc5p";
-
-    let selectedFile = null;
-
-    const translations = {
-      es: {
-        tag: "Camino de Santiago · Sello Peregrino",
-        sub: "Prepara tu sello personalizado para la Credencial del Peregrino sin hacer cola. Elige marco, tinta, copias y envía tu foto.",
-        name: "Nombre del peregrino",
-        placeholder: "Ej. Alex / María",
-        frame: "Elige el diseño de tu marco",
-        st: ["Diseño 1", "Diseño 2", "Diseño 3", "Diseño 4"],
-        color: "Color de tinta del sello",
-        cols: ["Negro", "Azul", "Rojo", "Verde"],
-        qty: "Cantidad de sellos",
-        pickup: "¿Cuándo lo recogerás?",
-        now: "⚡ Hoy en mostrador",
-        tomorrow: "📅 Mañana",
-        photo: "Tu retrato (selfie o galería)",
-        cam: "Hacer selfie",
-        gal: "Subir foto",
-        noPhoto: "Falta la foto",
-        noPhotoMsg: "Haz un selfie o sube una foto desde tu galería antes de enviar.",
-        btnPrefix: "Enviar a producción",
-        sending: "Enviando tu foto a la cola...",
-        okTitle: "¡Foto subida con éxito!",
-        okBody: "Tu solicitud ya está en la cola. Acércate al mostrador para abonar y recoger tu sello.",
-        errTitle: "No se pudo completar el envío",
-        errBody: "Comprueba tu conexión a internet e inténtalo de nuevo en unos segundos.",
-        footer: "Buen Camino · Abona y recoge tu sello en nuestro punto de estampación"
-      },
-      en: {
-        tag: "Camino de Santiago · Pilgrim Stamp",
-        sub: "Prepare your custom Pilgrim Credential stamp without waiting in line. Pick a frame, ink color, copies, and send your photo.",
-        name: "Pilgrim name",
-        placeholder: "e.g. Alex / Maria",
-        frame: "Choose your frame design",
-        st: ["Design 1", "Design 2", "Design 3", "Design 4"],
-        color: "Stamp ink color",
-        cols: ["Black", "Blue", "Red", "Green"],
-        qty: "Number of stamps",
-        pickup: "When will you pick it up?",
-        now: "⚡ Today at desk",
-        tomorrow: "📅 Tomorrow",
-        photo: "Your portrait (selfie or gallery)",
-        cam: "Take selfie",
-        gal: "Upload photo",
-        noPhoto: "Photo missing",
-        noPhotoMsg: "Please take a selfie or choose a photo from your gallery before sending.",
-        btnPrefix: "Send to stamp station",
-        sending: "Uploading your photo...",
-        okTitle: "Upload complete!",
-        okBody: "Your stamp request is in the queue. Head to the stamping counter to pay and collect your stamp.",
-        errTitle: "Upload could not be completed",
-        errBody: "Please check your connection and try again.",
-        footer: "Buen Camino · Pay and pick up your stamp at our stamping desk"
-      },
-      de: {
-        tag: "Camino de Santiago · Pilgerstempel",
-        sub: "Erstelle deinen persönlichen Stempel für den Pilgerausweis ohne Wartezeit. Rahmen, Farbe und Anzahl wählen und Foto senden.",
-        name: "Name des Pilgers",
-        placeholder: "z. B. Alex / Maria",
-        frame: "Wähle dein Rahmendesign",
-        st: ["Design 1", "Design 2", "Design 3", "Design 4"],
-        color: "Stempelfarbe wählen",
-        cols: ["Schwarz", "Blau", "Rot", "Grün"],
-        qty: "Anzahl der Stempel",
-        pickup: "Wann abholen?",
-        now: "⚡ Heute am Stand",
-        tomorrow: "📅 Morgen",
-        photo: "Dein Porträt (Selfie oder Galerie)",
-        cam: "Selfie machen",
-        gal: "Foto hochladen",
-        noPhoto: "Foto fehlt noch",
-        noPhotoMsg: "Bitte mache zuerst ein Selfie oder wähle ein Bild aus deiner Galerie aus.",
-        btnPrefix: "An Stempelstation senden",
-        sending: "Foto wird hochgeladen...",
-        okTitle: "Erfolgreich hochgeladen!",
-        okBody: "Dein Auftrag ist in der Warteschlange angekommen. Komm zum Stand zum Bezahlen und Abholen.",
-        errTitle: "Upload fehlgeschlagen",
-        errBody: "Bitte prüfe deine Verbindung und versuche es gleich noch einmal.",
-        footer: "Buen Camino · Bezahle und hole deinen Stempel direkt am Stand ab"
-      }
-    };
-
-    const langSelect = document.getElementById("idioma");
-
-    function getSelectedQtyPrice() {
-      const checked = document.querySelector('input[name="cantidad"]:checked');
-      return {
-        qty: checked ? checked.value : "1",
-        price: checked ? checked.dataset.price : "4"
-      };
-    }
-
-    function updateSubmitButtonLabel() {
-      const t = translations[langSelect.value] || translations.es;
-      const { price } = getSelectedQtyPrice();
-      document.getElementById("submit-btn").textContent = `${t.btnPrefix} · ${price} €`;
-    }
-
-    function applyLanguage(lang) {
-      const t = translations[lang] || translations.es;
-      document.getElementById("txt-tag").textContent = t.tag;
-      document.getElementById("txt-sub").textContent = t.sub;
-      document.getElementById("lbl-name").textContent = t.name;
-      document.getElementById("nombre").placeholder = t.placeholder;
-      document.getElementById("lbl-frame").textContent = t.frame;
-      document.getElementById("st-1").textContent = t.st[0];
-      document.getElementById("st-2").textContent = t.st[1];
-      document.getElementById("st-3").textContent = t.st[2];
-      document.getElementById("st-4").textContent = t.st[3];
-      document.getElementById("lbl-color").textContent = t.color;
-      document.getElementById("col-black").textContent = t.cols[0];
-      document.getElementById("col-blue").textContent = t.cols[1];
-      document.getElementById("col-red").textContent = t.cols[2];
-      document.getElementById("col-green").textContent = t.cols[3];
-      document.getElementById("lbl-qty").textContent = t.qty;
-      document.getElementById("lbl-pickup").textContent = t.pickup;
-      document.getElementById("txt-now").textContent = t.now;
-      document.getElementById("txt-tomorrow").textContent = t.tomorrow;
-      document.getElementById("lbl-photo").textContent = t.photo;
-      document.getElementById("txt-cam").textContent = t.cam;
-      document.getElementById("txt-gal").textContent = t.gal;
-      document.getElementById("txt-footer").textContent = t.footer;
-      updateSubmitButtonLabel();
-    }
-
-    document.querySelectorAll('input[name="cantidad"]').forEach(el => {
-      el.addEventListener("change", updateSubmitButtonLabel);
+  try{
+    const res = await fetch(CONFIG.QUEUE_WEBHOOK_URL, {
+      method: "POST",
+      body: fd
     });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    showStatus("ok", T("sentOk"));
+  }catch(err){
+    showStatus("err", T("errSend"));
+  }finally{
+    state.submitting = false;
+    updateSubmitState();
+  }
+});
 
-    langSelect.addEventListener("change", () => applyLanguage(langSelect.value));
-    applyLanguage(langSelect.value);
-
-    const camInput = document.getElementById("foto-camera");
-    const galInput = document.getElementById("foto-gallery");
-    const fileBadge = document.getElementById("file-badge");
-    const fileNameText = document.getElementById("file-name-text");
-
-    document.getElementById("btn-camera").addEventListener("click", () => camInput.click());
-    document.getElementById("btn-gallery").addEventListener("click", () => galInput.click());
-
-    function handleFilePicked(file) {
-      if (!file) return;
-      selectedFile = file;
-      fileNameText.textContent = "✓ " + file.name;
-      fileBadge.classList.add("visible");
-    }
-
-    camInput.addEventListener("change", (e) => handleFilePicked(e.target.files[0]));
-    galInput.addEventListener("change", (e) => handleFilePicked(e.target.files[0]));
-
-    document.getElementById("clear-file").addEventListener("click", () => {
-      selectedFile = null;
-      camInput.value = "";
-      galInput.value = "";
-      fileBadge.classList.remove("visible");
-    });
-
-    function resizeImage(file, maxSize = 1024) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width > height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.88);
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function showStatus(type, title, body, metaText = "") {
-      const status = document.getElementById("status");
-      status.className = "status " + type;
-      status.innerHTML =
-        `<span class="status-title">${title}</span>` +
-        `<div>${body}</div>` +
-        (metaText ? `<div class="status-meta">${metaText}</div>` : "");
-      status.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    document.getElementById("stamp-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const lang = langSelect.value;
-      const t = translations[lang] || translations.es;
-      const btn = document.getElementById("submit-btn");
-
-      if (!selectedFile) {
-        showStatus("err", t.noPhoto, t.noPhotoMsg);
-        return;
-      }
-
-      const nombre = document.getElementById("nombre").value.trim();
-      const estilo = document.querySelector('input[name="estilo"]:checked').value;
-      const color = document.querySelector('input[name="color"]:checked').value;
-      const colorLabel = document.querySelector('input[name="color"]:checked').parentElement.querySelector("span:last-child").textContent;
-      const { qty, price } = getSelectedQtyPrice();
-      const pickup = document.querySelector('input[name="recogida"]:checked').value;
-      const frameLabel = estilo.replace(".jpg", "").toUpperCase();
-      const cleanClient = (nombre || "Peregrino").replace(/[^a-zA-Z0-9_-]/g, "_");
-      const safeName = `QUEUE_${pickup}_${cleanClient}_${frameLabel}_${color}_x${qty}.jpg`;
-
-      btn.disabled = true;
-      btn.textContent = t.sending;
-
-      try {
-        const resizedBlob = await resizeImage(selectedFile, 1024);
-
-        const formData = new FormData();
-        formData.append("canal", "QUEUE");
-        formData.append("recogida", pickup);
-        formData.append("cantidad", qty);
-        formData.append("precio", price);
-        formData.append("nombre", nombre);
-        formData.append("archivo_nombre", safeName);
-        formData.append("estilo", estilo);
-        formData.append("color", color);
-        formData.append("idioma", lang);
-        formData.append("imagen", resizedBlob, safeName);
-
-        const res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          body: formData
-        });
-
-        if (!res.ok) throw new Error("HTTP " + res.status);
-
-        showStatus(
-          "ok",
-          t.okTitle,
-          t.okBody,
-          `${nombre} · ${qty}x (${price} €) · ${pickup} · ${frameLabel} · ${colorLabel}`
-        );
-
-        document.getElementById("stamp-form").reset();
-        selectedFile = null;
-        fileBadge.classList.remove("visible");
-        applyLanguage(lang);
-      } catch (err) {
-        showStatus("err", t.errTitle, t.errBody);
-      } finally {
-        btn.disabled = false;
-        updateSubmitButtonLabel();
-      }
-    });
-  </script>
+setLang(CONFIG.DEFAULT_LANG);
+updateSubmitState();
+</script>
 </body>
 </html>
