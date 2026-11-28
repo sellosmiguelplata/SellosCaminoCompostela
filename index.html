@@ -114,7 +114,7 @@ h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:cen
 .whatsapp-box h3 { color: var(--gold); margin-top: 0; font-size: 1.4rem; }
 
 .stagewrap{position:relative;z-index:2;flex:1 1 auto;display:flex;
-  align-items:center;justify-content:center;width:100%;min-height:0}
+  align-items:center;justify-content:center;width:100%;min-height:150px}
 .stage{
   position:relative;border-radius:50%;background:#fff;
   box-shadow:0 12px 40px rgba(0,0,0,.55);overflow:hidden;
@@ -209,19 +209,38 @@ h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:cen
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.sel .nm{color:var(--gold);font-weight:700}
 
-.datebox{
+.detailbox{
   display:flex;align-items:center;gap:10px;justify-content:center;
   width:100%;max-width:540px;margin-top:3px;
   border: 2px dashed rgba(216,178,95,0.6); padding: 5px 8px; border-radius: 14px; background: rgba(216,178,95,0.05);
 }
-.datebox label{
-  font-size:0.82rem;color:var(--gold);font-weight:900;white-space:nowrap;
+.detailbox label{
+  font-size:0.82rem;color:var(--txt-dim);font-weight:800;white-space:nowrap;
 }
-input[type="date"] {
-  background:var(--card);border:1px solid var(--line);color:var(--txt);
-  padding:6px 10px;border-radius:10px;font-size:.88rem;min-height:36px;flex:1;max-width:190px;
+input[type="range"] { flex: 1; max-width: 180px; }
+
+.privacy-box{
+  display:flex;align-items:center;gap:10px;justify-content:flex-start;
+  width:100%;max-width:540px;margin-top:4px;
+  border: 2px solid rgba(216,178,95,0.55); padding: 8px 12px; border-radius: 14px;
+  background: var(--card); cursor: pointer; transition: .2s;
 }
-input[type="range"] { flex: 1; max-width: 160px; }
+.privacy-box.accepted{
+  border-color: var(--ok); background: rgba(47,158,107,0.14);
+}
+.privacy-check{
+  width:24px;height:24px;min-width:24px;border-radius:8px;
+  border:2px solid var(--gold);background:var(--bg0);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;transition:.18s;
+}
+.privacy-box.accepted .privacy-check{
+  background:var(--ok);border-color:var(--ok);
+}
+.privacy-label{
+  font-size:0.82rem;font-weight:800;color:var(--txt);line-height:1.25;text-align:left;
+}
+
 .ctlblock{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
   gap:clamp(3px,0.7vh,5px);width:100%;z-index:2}
 
@@ -262,7 +281,7 @@ input[type="range"] { flex: 1; max-width: 160px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v5.8</div>
+<div id="buildTag">KIOSK v5.9</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -297,7 +316,7 @@ input[type="range"] { flex: 1; max-width: 160px; }
 <section id="s1" class="screen">
   <div class="fall" id="fall1"></div>
   <div class="topbar">
-    <div class="brand" data-t="step1">Paso 1 · Elige tu foto</div>
+    <div class="brand" data-t="step1">Paso 1 · Foto</div>
     <button class="btn ghost sm" id="btnBack1" data-t="back">Volver</button>
   </div>
   <div class="stage0" style="justify-content: center; gap: 20px;">
@@ -370,12 +389,42 @@ input[type="range"] { flex: 1; max-width: 160px; }
   </div>
 </section>
 
-<!-- SCREEN 2 : DESIGN + DATE + COPIES + PICKUP -->
+<!-- SCREEN 2 : COLOR + DESIGN FIRST -> STAMP + COPIES + PICKUP + PRIVACY -->
 <section id="s2" class="screen">
   <div class="topbar">
     <div class="brand" data-t="step2">Paso 2 · Tu sello</div>
     <button class="btn ghost sm" id="btnCancel2" data-t="cancel">Cancelar</button>
   </div>
+
+  <div class="ctlblock">
+    <div id="aiError" class="panel" style="display:none">
+      <h3 data-t="aiErrTitle">No hemos podido crear el dibujo</h3>
+      <p id="aiErrMsg" data-t="aiErrMsg">El servicio no responde. Inténtalo de nuevo.</p>
+      <div class="row">
+        <button class="btn sm" id="btnRetryAi" data-t="retry">Reintentar</button>
+        <button class="btn sm ghost" id="btnRestartAi" data-t="startAgain">Empezar de nuevo</button>
+      </div>
+    </div>
+
+    <!-- 1. COLOR PRIMERO -->
+    <div class="section-row">
+      <div class="side-label" data-t="lblChooseColor">👉 Color:</div>
+      <div class="color-pickers" id="colorPickers">
+        <button class="color-btn sel" data-color="#8a2222" style="background: #8a2222;"></button>
+        <button class="color-btn" data-color="#1e3a8a" style="background: #1e3a8a;"></button>
+        <button class="color-btn" data-color="#065f46" style="background: #065f46;"></button>
+        <button class="color-btn" data-color="#111827" style="background: #111827;"></button>
+      </div>
+    </div>
+
+    <!-- 2. DISEÑO / SELLO SEGUNDO -->
+    <div class="section-row">
+      <div class="side-label" data-t="lblChooseStamp">👉 Sello:</div>
+      <div class="cards" id="designCards"></div>
+    </div>
+  </div>
+
+  <!-- 3. VISTA DEL SELLO (CON FECHA AUTOMÁTICA) -->
   <div class="stagewrap" id="wrap2">
     <div class="stage" id="stage2">
       <canvas id="stampCanvas" width="600" height="600"></canvas>
@@ -387,31 +436,8 @@ input[type="range"] { flex: 1; max-width: 160px; }
       <div class="lab" data-t="tmrEdit">Tiempo</div>
     </div>
   </div>
+
   <div class="ctlblock">
-    <div id="aiError" class="panel" style="display:none">
-      <h3 data-t="aiErrTitle">No hemos podido crear el dibujo</h3>
-      <p id="aiErrMsg" data-t="aiErrMsg">El servicio no responde. Inténtalo de nuevo.</p>
-      <div class="row">
-        <button class="btn sm" id="btnRetryAi" data-t="retry">Reintentar</button>
-        <button class="btn sm ghost" id="btnRestartAi" data-t="startAgain">Empezar de nuevo</button>
-      </div>
-    </div>
-    
-    <div class="section-row">
-      <div class="side-label" data-t="lblChooseColor">👉 Elige tu color:</div>
-      <div class="color-pickers" id="colorPickers">
-        <button class="color-btn sel" data-color="#8a2222" style="background: #8a2222;"></button>
-        <button class="color-btn" data-color="#1e3a8a" style="background: #1e3a8a;"></button>
-        <button class="color-btn" data-color="#065f46" style="background: #065f46;"></button>
-        <button class="color-btn" data-color="#111827" style="background: #111827;"></button>
-      </div>
-    </div>
-
-    <div class="section-row">
-      <div class="side-label" data-t="lblChooseStamp">👉 Elige tu sello:</div>
-      <div class="cards" id="designCards"></div>
-    </div>
-
     <div class="section-row">
       <div class="side-label" data-t="lblChooseQty">👨‍👩‍👧‍👦 Copias:</div>
       <div class="qty-pickers" id="qtyPickers">
@@ -430,13 +456,17 @@ input[type="range"] { flex: 1; max-width: 160px; }
         <button class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow">📅 Recoger mañana</button>
       </div>
     </div>
-    
-    <div class="datebox">
-      <label data-t="lblChooseDate">📍 Día:</label>
-      <input type="date" id="dateInput">
-      <label style="color:var(--txt-dim);" data-t="thresholdLabel">Detalle:</label>
+
+    <div class="detailbox">
+      <label data-t="thresholdLabel">Detalle:</label>
       <input type="range" id="thresholdRange" min="10" max="240" step="5" value="110">
     </div>
+
+    <!-- BOTÓN / CASILLA DE PROTECCIÓN DE DATOS OBLIGATORIA -->
+    <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false">
+      <span class="privacy-check" id="privacyMark"></span>
+      <span class="privacy-label" id="txtPrivacy" data-t="privacyConsent">Acepto el tratamiento de mi imagen para crear el sello (Protección de datos)</span>
+    </button>
 
     <div class="print-container">
       <span class="pulse-arrow left">👉</span>
@@ -510,7 +540,7 @@ const CONFIG = {
   JPEG_QUALITY  : 0.95,
   CAPTURE_SIZE  : 1024,
   MIRROR_SELFIE : true,
-  MAX_STAGE_PX  : 420,
+  MAX_STAGE_PX  : 300,
   DEFAULT_LANG  : "es"
 };
 
@@ -529,8 +559,9 @@ const I18N = {
    tmTitle:"¿Imprimimos tu sello?",tmMsg:"Se ha acabado el tiempo de edición.",
    doneTitle:"¡Buen Camino!",doneSub:"Pasa por el mostrador para abonar y recoger tu sello.",finish:"Finalizar",
    opt1:"Sello 1",opt2:"Sello 2",opt3:"Sello 3",opt4:"Sello 4",
-   lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Sello:", lblChooseDate:"📍 Día:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Ahora mismo", pickupTomorrow:"📅 Recoger mañana"},
+   lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Sello:",
+   lblChooseQty:"👨‍👩‍👧‍👦 Copias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Ahora mismo", pickupTomorrow:"📅 Recoger mañana",
+   privacyConsent:"Acepto el tratamiento de mi foto para crear el sello (Protección de datos)"},
   gb:{welcomeTitle:"Pilgrim Stamp",welcomeSub:"Take a selfie and get your stamp in your credential.",start:"Start",
    step1:"Step 1 · Photo",choiceTitle:"How would you like your photo?",choiceSub:"Take a selfie or scan the QR.",
    optCamTitle:"Take a Selfie",optCamDesc:"Use tablet camera with countdown.",
@@ -543,8 +574,9 @@ const I18N = {
    tmTitle:"Shall we print?",tmMsg:"Time is over.",
    doneTitle:"Buen Camino!",doneSub:"Please pay and collect your stamp at the counter.",finish:"Finish",
    opt1:"Stamp 1",opt2:"Stamp 2",opt3:"Stamp 3",opt4:"Stamp 4",
-   lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Stamp:", lblChooseDate:"📍 Date:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copies:", lblPickup:"🕒 Pickup:", pickupNow:"⚡ Right now", pickupTomorrow:"📅 Pick up tomorrow"},
+   lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Stamp:",
+   lblChooseQty:"👨‍👩‍👧‍👦 Copies:", lblPickup:"🕒 Pickup:", pickupNow:"⚡ Right now", pickupTomorrow:"📅 Pick up tomorrow",
+   privacyConsent:"I agree to the processing of my photo to create the stamp (Data protection)"},
   de:{welcomeTitle:"Pilgerstempel",welcomeSub:"Mach ein Selfie oder scanne den QR-Code.",start:"Starten",
    step1:"Schritt 1 · Foto",choiceTitle:"Wie möchten Sie Ihr Foto hinzufügen?",choiceSub:"Machen Sie ein Selfie oder scannen Sie den QR-Code.",
    optCamTitle:"Selfie machen",optCamDesc:"Tabletkamera nutzen.",
@@ -557,8 +589,9 @@ const I18N = {
    tmTitle:"Drucken?",tmMsg:"Zeit abgelaufen.",
    doneTitle:"Buen Camino!",doneSub:"Bitte am Tresen bezahlen und abholen.",finish:"Beenden",
    opt1:"Stempel 1",opt2:"Stempel 2",opt3:"Stempel 3",opt4:"Stempel 4",
-   lblChooseColor:"👉 Farbe:", lblChooseStamp:"👉 Stempel:", lblChooseDate:"📍 Datum:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Anzahl:", lblPickup:"🕒 Abholung:", pickupNow:"⚡ Sofort", pickupTomorrow:"📅 Morgen abholen"},
+   lblChooseColor:"👉 Farbe:", lblChooseStamp:"👉 Stempel:",
+   lblChooseQty:"👨‍👩‍👧‍👦 Anzahl:", lblPickup:"🕒 Abholung:", pickupNow:"⚡ Sofort", pickupTomorrow:"📅 Morgen abholen",
+   privacyConsent:"Ich stimme der Verarbeitung meines Fotos zur Stempelerstellung zu (Datenschutz)"},
   fr:{welcomeTitle:"Tampon du Pèlerin",welcomeSub:"Prends un selfie ou scanne le QR code.",start:"Commencer",
    step1:"Étape 1 · Photo",choiceTitle:"Comment ajouter votre photo ?",choiceSub:"Prenez un selfie ou scannez le QR code.",
    optCamTitle:"Prendre un selfie",optCamDesc:"Utilisez la caméra.",
@@ -571,8 +604,9 @@ const I18N = {
    tmTitle:"On imprime ?",tmMsg:"Temps écoulé.",
    doneTitle:"Buen Camino !",doneSub:"Passez au comptoir pour régler et récupérer.",finish:"Terminer",
    opt1:"Tampon 1",opt2:"Tampon 2",opt3:"Tampon 3",opt4:"Tampon 4",
-   lblChooseColor:"👉 Couleur :", lblChooseStamp:"👉 Tampon :", lblChooseDate:"📍 Date :",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copies :", lblPickup:"🕒 Retrait :", pickupNow:"⚡ Maintenant", pickupTomorrow:"📅 Retrait demain"},
+   lblChooseColor:"👉 Couleur :", lblChooseStamp:"👉 Tampon :",
+   lblChooseQty:"👨‍👩‍👧‍👦 Copies :", lblPickup:"🕒 Retrait :", pickupNow:"⚡ Maintenant", pickupTomorrow:"📅 Retrait demain",
+   privacyConsent:"J'accepte le traitement de ma photo pour créer le tampon (Protection des données)"},
   pt:{welcomeTitle:"Carimbo do Peregrino",welcomeSub:"Tire uma selfie ou escaneie o QR.",start:"Começar",
    step1:"Passo 1 · Foto",choiceTitle:"Como deseja colocar sua foto?",choiceSub:"Tire uma selfie ou escaneie o QR.",
    optCamTitle:"Tirar selfie",optCamDesc:"Use a câmera.",
@@ -585,8 +619,9 @@ const I18N = {
    tmTitle:"Imprimir?",tmMsg:"Tempo esgotado.",
    doneTitle:"Buen Camino!",doneSub:"Passe no balcão para pagar e retirar.",finish:"Finalizar",
    opt1:"Carimbo 1",opt2:"Carimbo 2",opt3:"Carimbo 3",opt4:"Carimbo 4",
-   lblChooseColor:"👉 Cor:", lblChooseStamp:"👉 Carimbo:", lblChooseDate:"📍 Data:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Cópias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Agora mesmo", pickupTomorrow:"📅 Retirar amanhã"},
+   lblChooseColor:"👉 Cor:", lblChooseStamp:"👉 Carimbo:",
+   lblChooseQty:"👨‍👩‍👧‍👦 Cópias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Agora mesmo", pickupTomorrow:"📅 Retirar amanhã",
+   privacyConsent:"Aceito o tratamento da minha foto para criar o carimbo (Proteção de dados)"},
   cn:{welcomeTitle:"朝圣者印章",welcomeSub:"自拍或扫描二维码。",start:"开始",
    step1:"第一步 · 拍照",choiceTitle:"您想如何添加照片？",choiceSub:"自拍或扫描二维码。",
    optCamTitle:"自拍",optCamDesc:"使用相机",
@@ -599,8 +634,9 @@ const I18N = {
    tmTitle:"打印？",tmMsg:"时间到",
    doneTitle:"一路平安!",doneSub:"请到柜台付款并领取印章。",finish:"完成",
    opt1:"印章 1",opt2:"印章 2",opt3:"印章 3",opt4:"印章 4",
-   lblChooseColor:"👉 颜色:", lblChooseStamp:"👉 印章:", lblChooseDate:"📍 日期:",
-   lblChooseQty:"👨‍👩‍👧‍👦 数量:", lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取"},
+   lblChooseColor:"👉 颜色:", lblChooseStamp:"👉 印章:",
+   lblChooseQty:"👨‍👩‍👧‍👦 数量:", lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取",
+   privacyConsent:"我同意处理我的照片以制作印章（数据保护）"},
   ua:{welcomeTitle:"Печатка паломника",welcomeSub:"Зробіть селфі або скануйте QR.",start:"Почати",
    step1:"Крок 1 · Фото",choiceTitle:"Як додати фото?",choiceSub:"Зробіть селфі або скануйте QR.",
    optCamTitle:"Селфі",optCamDesc:"Камера планшета.",
@@ -613,8 +649,9 @@ const I18N = {
    tmTitle:"Друкувати?",tmMsg:"Час вийшов.",
    doneTitle:"Buen Camino!",doneSub:"Підійдіть до стійки для оплати та отримання.",finish:"Завершити",
    opt1:"Печатка 1",opt2:"Печатка 2",opt3:"Печатка 3",opt4:"Печатка 4",
-   lblChooseColor:"👉 Колір:", lblChooseStamp:"👉 Печатка:", lblChooseDate:"📍 Дата:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Копії:", lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра"}
+   lblChooseColor:"👉 Колір:", lblChooseStamp:"👉 Печатка:",
+   lblChooseQty:"👨‍👩‍👧‍👦 Копії:", lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра",
+   privacyConsent:"Я погоджуюся на обробку мого фото для створення печатки (Захист даних)"}
 };
 let LANG = CONFIG.DEFAULT_LANG;
 const T = k => (I18N[LANG] && I18N[LANG][k]) || I18N.es[k] || k;
@@ -626,6 +663,8 @@ function setLang(l){
   for(let i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].dataset.lang===l);
   const els=document.querySelectorAll('[data-t]');
   for(let i=0;i<els.length;i++) els[i].textContent=T(els[i].getAttribute('data-t'));
+  buildCards();
+  updateCards();
 }
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', function(ev){ ev.stopPropagation(); setLang(this.dataset.lang); });
@@ -634,7 +673,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 const S  = { frame: CONFIG.DEFAULT_FRAME_INDEX, date: todayISO(), aiImage: null, color: CONFIG.INK_COLOR,
              location: "", threshold: CONFIG.LINE_THRESHOLD,
              qty: 1, price: 4, pickup: "HOY", canal: "LIVE",
-             rawPhoto: null, aiAttempt: 0, screen: null, printing:false, editStarted:false };
+             rawPhoto: null, aiAttempt: 0, screen: null, printing:false, editStarted:false, privacyAccepted:false };
 const timers = { selfie:null, edit:null, idle:null, modal:null, done:null };
 
 function todayISO(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
@@ -642,6 +681,37 @@ function todayISO(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
 function isoToPretty(iso){ if(!iso) return ''; const a=iso.split('-'); return a[2]+'/'+a[1]+'/'+a[0]; }
 function clearTimer(k){ if(timers[k]){ clearInterval(timers[k]); clearTimeout(timers[k]); timers[k]=null; } }
 function hexToRgb(h){ return {r:parseInt(h.slice(1,3),16), g:parseInt(h.slice(3,5),16), b:parseInt(h.slice(5,7),16)}; }
+
+function extractDateFromDataUrl(dataUrl){
+  if(!dataUrl || typeof dataUrl !== 'string') return todayISO();
+  try{
+    const base64 = dataUrl.split(',')[1] || '';
+    const bin = atob(base64.slice(0, 160000));
+    const match = bin.match(/(\d{4}):(\d{2}):(\d{2})/);
+    if(match){
+      return `${match[1]}-${match[2]}-${match[3]}`;
+    }
+  }catch(e){}
+  return todayISO();
+}
+
+function setPrivacyAccepted(val){
+  S.privacyAccepted = !!val;
+  const box = $('privacyBtn');
+  const mark = $('privacyMark');
+  if(box){
+    box.classList.toggle('accepted', S.privacyAccepted);
+    box.setAttribute('aria-pressed', S.privacyAccepted ? 'true' : 'false');
+  }
+  if(mark){
+    mark.textContent = S.privacyAccepted ? '✓' : '';
+  }
+  updatePrintButtonState();
+}
+
+function updatePrintButtonState(){
+  $('btnPrint').disabled = !S.aiImage || !S.privacyAccepted || S.printing;
+}
 
 function runCountdown(key, seconds, numEl, barEl, boxEl, onEnd){
   clearTimer(key);
@@ -798,11 +868,13 @@ function resetSession(){
   S.frame=CONFIG.DEFAULT_FRAME_INDEX; S.date=todayISO();
   S.color = CONFIG.INK_COLOR;
   S.qty = 1; S.price = 4; S.pickup = "HOY"; S.canal = "LIVE";
+  S.privacyAccepted = false;
   applyColor(S.color);
   S.location = "";
   S.threshold = $('thresholdRange').value = CONFIG.LINE_THRESHOLD;
-  $('dateInput').value=S.date; $('btnPrint').disabled=true;
   $('btnPriceTag').textContent = "4 €";
+  setPrivacyAccepted(false);
+  document.querySelectorAll('.color-btn').forEach((b, idx) => b.classList.toggle('sel', idx === 0));
   document.querySelectorAll('.qty-btn').forEach(b => b.classList.toggle('sel', b.dataset.qty === "1"));
   document.querySelectorAll('.pickup-btn').forEach(b => b.classList.toggle('sel', b.dataset.pickup === "HOY"));
   if(FRAME_CACHE.length > 0) updateCards();
@@ -847,13 +919,14 @@ function shoot(){
   x.drawImage(video, sx, sy, side, side, 0, 0, N, N);
   stopCamera();
   S.rawPhoto = c.toDataURL('image/jpeg',0.92);
+  S.date = todayISO();
   S.aiAttempt = 0; S.editStarted = false;
   go('s2'); requestAI();
 }
 
 async function requestAI(){
   if(!S.rawPhoto) return;
-  S.aiAttempt++; S.aiImage=null; $('btnPrint').disabled=true; $('aiError').style.display='none';
+  S.aiAttempt++; S.aiImage=null; updatePrintButtonState(); $('aiError').style.display='none';
   drawPreview();
   
   const aiBadge = $('aiBadge');
@@ -866,14 +939,14 @@ async function requestAI(){
   try{
     const res = await fetch(CONFIG.AI_WEBHOOK_URL,{
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ image:S.rawPhoto, design:CONFIG.FRAMES[S.frame].file, lang:LANG })
+      body: JSON.stringify({ image:S.rawPhoto, design:CONFIG.FRAMES[S.frame].file, date:S.date, lang:LANG })
     });
     const txt = await res.text();
     let u = JSON.parse(txt); u = (typeof u==='string') ? u : (u.url||u.image||u.data||'');
     const img = await loadImage(u);
     if(!img) throw new Error();
     S.aiImage = img; 
-    $('btnPrint').disabled=false; 
+    updatePrintButtonState(); 
     
     if(aiBadge) aiBadge.style.display = 'none'; 
     drawPreview();
@@ -933,11 +1006,16 @@ document.querySelectorAll('.pickup-btn').forEach(b => b.addEventListener('click'
   this.classList.add('sel');
 }));
 
-$('dateInput').addEventListener('change', function(e){ S.date = e.target.value || todayISO(); drawPreview(); });
+$('privacyBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  setPrivacyAccepted(!S.privacyAccepted);
+});
+
 $('thresholdRange').addEventListener('input', function(e){ S.threshold = parseInt(e.target.value); drawPreview(); });
 
 function enterEdit(){
-  $('dateInput').value = S.date; $('thresholdRange').value = S.threshold;
+  $('thresholdRange').value = S.threshold;
+  updatePrintButtonState();
   drawPreview();
   if(!S.editStarted){ S.editStarted = true; runCountdown('edit', CONFIG.EDIT_COUNTDOWN, $('cd2'), $('bar2'), $('timer2'), openModal); }
 }
@@ -970,6 +1048,7 @@ async function sendPrintToDrive(){
   fd.append("color", colorClean);
   fd.append("fecha", S.date);
   fd.append("lang", LANG);
+  fd.append("privacidad", "true");
   fd.append("imagen", blob, fileName);
 
   await fetch(CONFIG.PRINT_WEBHOOK_URL, {
@@ -979,8 +1058,9 @@ async function sendPrintToDrive(){
 }
 
 async function doPrint(){
-  if(S.printing || !S.aiImage) return;
+  if(S.printing || !S.aiImage || !S.privacyAccepted) return;
   S.printing=true;
+  updatePrintButtonState();
   clearTimer('edit');
   closeModal();
 
@@ -1032,6 +1112,7 @@ $('btnChooseMemory').addEventListener('click', function(){
           const base64Data = textData.substring(textData.indexOf('data:image'));
           
           S.rawPhoto = base64Data;
+          S.date = extractDateFromDataUrl(base64Data);
           S.aiAttempt = 0; S.editStarted = false;
           go('s2'); requestAI();
         }
@@ -1062,7 +1143,6 @@ $('btnDoneNow').addEventListener('click', function(){ go('s0'); });
 /* Inicialización */
 (async function boot(){
   document.documentElement.style.setProperty('--ink', CONFIG.INK_COLOR);
-  $('dateInput').value = S.date;
   buildCards();
   setLang(CONFIG.DEFAULT_LANG);
   try{ await preloadFrames(); }catch(e){}
