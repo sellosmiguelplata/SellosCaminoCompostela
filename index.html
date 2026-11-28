@@ -281,7 +281,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v5.11</div>
+<div id="buildTag">KIOSK v5.12</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -521,15 +521,16 @@ const CONFIG = {
     { file:"marco4.jpg", key:"opt4" }
   ],
   DEFAULT_FRAME_INDEX: 0,
-  PHOTO_RADIUS     : 205,
-  PHOTO_SCALE      : 1.00,
+  LIVE_CAMERA_RADIUS : 215,
+  STAMP_PHOTO_RADIUS : 158,
+  PHOTO_SCALE      : 0.96,
   PHOTO_OFFSET_Y   : -4,
   LINE_THRESHOLD   : 110,
   FRAME_THRESHOLD  : 120,
-  FONT_TOP         : 36,
-  FONT_DATE        : 34,
-  RADIUS_TOP       : 274,
-  RADIUS_DATE      : 278,
+  FONT_TOP         : 40,
+  FONT_DATE        : 36,
+  RADIUS_TOP       : 268,
+  RADIUS_DATE      : 275,
   SELFIE_COUNTDOWN : 10,
   EDIT_COUNTDOWN   : 60,
   MODAL_TIMEOUT    : 25,
@@ -541,7 +542,7 @@ const CONFIG = {
   JPEG_QUALITY  : 0.95,
   CAPTURE_SIZE  : 1024,
   MIRROR_SELFIE : true,
-  MAX_STAGE_PX  : 460,
+  MAX_STAGE_PX  : 440,
   DEFAULT_LANG  : "es"
 };
 
@@ -792,7 +793,7 @@ function renderStamp(ctx, size, opts){
   curvedText(ctx, isoToPretty(o.date), cx, cy, CONFIG.RADIUS_DATE*k, Math.PI/2, CONFIG.FONT_DATE*k, true);
 }
 function drawPhotoInk(ctx, size, img){
-  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.PHOTO_RADIUS*k;
+  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.STAMP_PHOTO_RADIUS*k;
   const t = document.createElement('canvas'); t.width=t.height=size;
   const c = t.getContext('2d',{willReadFrequently:true});
   c.save(); c.beginPath(); c.arc(cx, cy + CONFIG.PHOTO_OFFSET_Y*k, R, 0, Math.PI*2); c.clip();
@@ -814,7 +815,7 @@ function drawPhotoInk(ctx, size, img){
 function drawVectorBorder(ctx,size){
   const k=size/600, cx=size/2, cy=size/2;
   ctx.save(); ctx.strokeStyle=S.color; ctx.fillStyle=S.color;
-  [[282,6],[274,2],[CONFIG.PHOTO_RADIUS+2,4]].forEach(function(p){
+  [[282,6],[274,2],[CONFIG.STAMP_PHOTO_RADIUS+2,4]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
   });
   ctx.restore();
@@ -841,8 +842,8 @@ function sizeStage(wrapId, stageId){
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if(!w || !h) return 0;
   const cap = (stageId === 'stage1')
-    ? Math.min(CONFIG.MAX_STAGE_PX, Math.floor(Math.min(window.innerWidth * 0.86, window.innerHeight * 0.62)))
-    : Math.min(300, CONFIG.MAX_STAGE_PX);
+    ? Math.min(CONFIG.MAX_STAGE_PX, Math.floor(Math.min(window.innerWidth * 0.86, window.innerHeight * 0.60)))
+    : Math.min(290, CONFIG.MAX_STAGE_PX);
   const side = Math.max(140, Math.floor(Math.min(w, h, cap)));
   stage.style.width = side+'px'; stage.style.height = side+'px';
   return side;
@@ -889,7 +890,7 @@ const video=$('liveVideo');
 function layoutVideo(){
   const stage=$('stage1'); if(!stage) return;
   const w=stage.clientWidth||0; if(!w) return;
-  const d = w * (2*CONFIG.PHOTO_RADIUS*CONFIG.PHOTO_SCALE)/600;
+  const d = w * (2*CONFIG.LIVE_CAMERA_RADIUS*CONFIG.PHOTO_SCALE)/600;
   video.style.width=d+'px'; video.style.height=d+'px';
   video.style.marginTop = (CONFIG.PHOTO_OFFSET_Y*(w/600))+'px';
 }
