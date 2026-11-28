@@ -52,8 +52,8 @@ button{font-family:inherit}
 }
 .lang-btn{
   background:var(--card);border:1.5px solid var(--line);color:var(--txt);
-  padding:8px 14px;border-radius:12px;font-size:.9rem;font-weight:800;cursor:pointer;
-  min-width:52px;min-height:42px;transition:.18s;
+  padding:8px 14px;border-radius:12px;font-size:1.5rem;font-weight:800;cursor:pointer;
+  min-width:58px;min-height:46px;transition:.18s;
   display:inline-flex;align-items:center;justify-content:center;
 }
 .lang-btn.active{
@@ -199,13 +199,13 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
   </div>
 
   <div class="langs" id="langBar">
-    <button type="button" class="lang-btn active" data-lang="es">ES</button>
-    <button type="button" class="lang-btn" data-lang="gb">GB</button>
-    <button type="button" class="lang-btn" data-lang="de">DE</button>
-    <button type="button" class="lang-btn" data-lang="fr">FR</button>
-    <button type="button" class="lang-btn" data-lang="pt">PT</button>
-    <button type="button" class="lang-btn" data-lang="cn">CN</button>
-    <button type="button" class="lang-btn" data-lang="ua">UA</button>
+    <button type="button" class="lang-btn active" data-lang="es" title="Español">🇪🇸</button>
+    <button type="button" class="lang-btn" data-lang="gb" title="English">🇬🇧</button>
+    <button type="button" class="lang-btn" data-lang="de" title="Deutsch">🇩🇪</button>
+    <button type="button" class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
+    <button type="button" class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
+    <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
+    <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
   </div>
 
   <div class="card-box">
@@ -771,7 +771,6 @@ $("btnSubmit").addEventListener("click", async () => {
   }
 
   state.submitting = true;
-  // Datenschutz beim Absenden automatisch ausschalten, damit der Versand sichtbar läuft
   setPrivacy(false);
   showStatus("ok", T("sending"));
 
