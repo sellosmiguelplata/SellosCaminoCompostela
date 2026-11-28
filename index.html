@@ -60,7 +60,7 @@ button{font-family:inherit}
 
 h1{font-size:clamp(1.5rem,4.2vw,2.2rem);margin:2px 0;text-align:center;font-weight:800}
 .sub{color:var(--txt-dim);text-align:center;font-size:clamp(.85rem,2.2vw,1rem);margin:0 0 6px;max-width:42ch}
-h2.scr-title{font-size:clamp(1.05rem,3.6vw,1.45rem);margin:4px 0 2px;text-align:center;font-weight:700}
+h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:center;font-weight:700}
 
 .btn{
   border:none;border-radius:14px;cursor:pointer;font-weight:800;
@@ -114,7 +114,7 @@ h2.scr-title{font-size:clamp(1.05rem,3.6vw,1.45rem);margin:4px 0 2px;text-align:
 .whatsapp-box h3 { color: var(--gold); margin-top: 0; font-size: 1.4rem; }
 
 .stagewrap{position:relative;z-index:2;flex:1 1 auto;display:flex;
-  align-items:center;justify-content:center;width:100%;min-height:180px}
+  align-items:center;justify-content:center;width:100%;min-height:150px}
 .stage{
   position:relative;border-radius:50%;background:#fff;
   box-shadow:0 12px 40px rgba(0,0,0,.55);overflow:hidden;
@@ -130,7 +130,7 @@ h2.scr-title{font-size:clamp(1.05rem,3.6vw,1.45rem);margin:4px 0 2px;text-align:
 #frameOverlay{z-index:2}
 
 .timer{
-  position:absolute;z-index:8;top:6px;right:6px;
+  position:absolute;z-index:8;top:0;right:0;
   display:flex;flex-direction:column;align-items:center;gap:2px;
   background:rgba(12,14,20,.92);border:2px solid var(--gold);
   border-radius:16px;padding:8px 12px;min-width:72px;
@@ -281,7 +281,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v5.12</div>
+<div id="buildTag">KIOSK v5.9</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -367,7 +367,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
       </div>
     </div>
     <div class="row" id="camControls">
-      <button class="btn big" id="btnShoot" data-t="shootNow">Hacer la foto ahora</button>
+      <button class="btn" id="btnShoot" data-t="shootNow">Hacer la foto ahora</button>
     </div>
   </div>
 </section>
@@ -465,7 +465,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
     <!-- BOTÓN / CASILLA DE PROTECCIÓN DE DATOS OBLIGATORIA -->
     <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false">
       <span class="privacy-check" id="privacyMark"></span>
-      <span class="privacy-label" id="txtPrivacy" data-t="privacyConsent">Acepto el tratamiento de mi foto para crear el sello (Protección de datos)</span>
+      <span class="privacy-label" id="txtPrivacy" data-t="privacyConsent">Acepto el tratamiento de mi imagen para crear el sello (Protección de datos)</span>
     </button>
 
     <div class="print-container">
@@ -511,7 +511,6 @@ input[type="range"] { flex: 1; max-width: 180px; }
 const CONFIG = {
   AI_WEBHOOK_URL   : "https://hook.eu1.make.com/lqq9d91pvhkkssmte4ukt8cik4ulgj9v",
   PRINT_WEBHOOK_URL: "https://hook.eu1.make.com/sr9r5dniiqlkgkyq5eeeihfnw88mj45z",
-  QUEUE_WEBHOOK_URL: "https://hook.eu1.make.com/phiridpll24la7dvtru2ezv45fkvxc5p",
   DOWNLOAD_ON_PRINT: false,
   INK_COLOR  : "#8a2222",
   FRAMES: [
@@ -521,10 +520,9 @@ const CONFIG = {
     { file:"marco4.jpg", key:"opt4" }
   ],
   DEFAULT_FRAME_INDEX: 0,
-  LIVE_CAMERA_RADIUS : 215,
-  STAMP_PHOTO_RADIUS : 158,
-  PHOTO_SCALE      : 0.96,
-  PHOTO_OFFSET_Y   : -4,
+  PHOTO_RADIUS     : 170,
+  PHOTO_SCALE      : 1.00,
+  PHOTO_OFFSET_Y   : -6,
   LINE_THRESHOLD   : 110,
   FRAME_THRESHOLD  : 120,
   FONT_TOP         : 40,
@@ -542,7 +540,7 @@ const CONFIG = {
   JPEG_QUALITY  : 0.95,
   CAPTURE_SIZE  : 1024,
   MIRROR_SELFIE : true,
-  MAX_STAGE_PX  : 440,
+  MAX_STAGE_PX  : 300,
   DEFAULT_LANG  : "es"
 };
 
@@ -793,7 +791,7 @@ function renderStamp(ctx, size, opts){
   curvedText(ctx, isoToPretty(o.date), cx, cy, CONFIG.RADIUS_DATE*k, Math.PI/2, CONFIG.FONT_DATE*k, true);
 }
 function drawPhotoInk(ctx, size, img){
-  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.STAMP_PHOTO_RADIUS*k;
+  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.PHOTO_RADIUS*k;
   const t = document.createElement('canvas'); t.width=t.height=size;
   const c = t.getContext('2d',{willReadFrequently:true});
   c.save(); c.beginPath(); c.arc(cx, cy + CONFIG.PHOTO_OFFSET_Y*k, R, 0, Math.PI*2); c.clip();
@@ -815,7 +813,7 @@ function drawPhotoInk(ctx, size, img){
 function drawVectorBorder(ctx,size){
   const k=size/600, cx=size/2, cy=size/2;
   ctx.save(); ctx.strokeStyle=S.color; ctx.fillStyle=S.color;
-  [[282,6],[274,2],[CONFIG.STAMP_PHOTO_RADIUS+2,4]].forEach(function(p){
+  [[282,6],[274,2],[CONFIG.PHOTO_RADIUS+2,4]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
   });
   ctx.restore();
@@ -841,10 +839,7 @@ function sizeStage(wrapId, stageId){
   if(!wrap || !stage) return 0;
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if(!w || !h) return 0;
-  const cap = (stageId === 'stage1')
-    ? Math.min(CONFIG.MAX_STAGE_PX, Math.floor(Math.min(window.innerWidth * 0.86, window.innerHeight * 0.60)))
-    : Math.min(290, CONFIG.MAX_STAGE_PX);
-  const side = Math.max(140, Math.floor(Math.min(w, h, cap)));
+  const side = Math.max(120, Math.floor(Math.min(w, h, CONFIG.MAX_STAGE_PX)));
   stage.style.width = side+'px'; stage.style.height = side+'px';
   return side;
 }
@@ -890,7 +885,7 @@ const video=$('liveVideo');
 function layoutVideo(){
   const stage=$('stage1'); if(!stage) return;
   const w=stage.clientWidth||0; if(!w) return;
-  const d = w * (2*CONFIG.LIVE_CAMERA_RADIUS*CONFIG.PHOTO_SCALE)/600;
+  const d = w * (2*CONFIG.PHOTO_RADIUS*CONFIG.PHOTO_SCALE)/600;
   video.style.width=d+'px'; video.style.height=d+'px';
   video.style.marginTop = (CONFIG.PHOTO_OFFSET_Y*(w/600))+'px';
 }
@@ -1037,11 +1032,7 @@ function exportJpegBlob(){
 }
 
 async function sendPrintToDrive(){
-  const targetUrl = (S.canal === "QUEUE" && CONFIG.QUEUE_WEBHOOK_URL)
-    ? CONFIG.QUEUE_WEBHOOK_URL
-    : CONFIG.PRINT_WEBHOOK_URL;
-  if(!targetUrl) return;
-
+  if(!CONFIG.PRINT_WEBHOOK_URL) return;
   const blob = await exportJpegBlob();
   if(!blob) return;
   const estilo = (CONFIG.FRAMES[S.frame] && CONFIG.FRAMES[S.frame].file) || "marco1.jpg";
@@ -1053,18 +1044,14 @@ async function sendPrintToDrive(){
   fd.append("recogida", S.pickup);
   fd.append("cantidad", String(S.qty));
   fd.append("precio", String(S.price));
-  fd.append("nombre", fileName);
-  fd.append("archivo_nombre", fileName);
   fd.append("estilo", estilo);
   fd.append("color", colorClean);
-  fd.append("idioma", LANG);
-  fd.append("lang", LANG);
   fd.append("fecha", S.date);
+  fd.append("lang", LANG);
   fd.append("privacidad", "true");
-  fd.append("foto", blob, fileName);
   fd.append("imagen", blob, fileName);
 
-  await fetch(targetUrl, {
+  await fetch(CONFIG.PRINT_WEBHOOK_URL, {
     method: "POST",
     body: fd
   }).catch(err => console.warn("Drive upload warning:", err));
