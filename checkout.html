@@ -9,6 +9,16 @@
     body { margin: 0; font-family: Arial, sans-serif; background: #14181f; color: #f5f7fa; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 28px; background: #1d232d; border-bottom: 1px solid #2e3746; }
     h1 { margin: 0; font-size: 22px; color: #f0b429; }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .langs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lang-btn {
+      background: #262e3b; border: 1.5px solid #435066; color: #fff;
+      padding: 5px 10px; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+      transition: .15s; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .lang-btn.active {
+      background: #3b4b63; border-color: #f0b429; box-shadow: 0 0 10px rgba(240, 180, 41, 0.35);
+    }
     .status-badge { font-size: 14px; color: #cbd5e1; }
     .status-badge.error { color: #fca5a5; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding: 24px 28px 120px; }
@@ -31,8 +41,19 @@
 </head>
 <body>
   <header>
-    <h1>Stamp My Face · Checkout</h1>
-    <div id="statusText" class="status-badge">Conectando con estación...</div>
+    <h1 id="pageTitle">Stamp My Face · Checkout</h1>
+    <div class="header-right">
+      <div class="langs" id="langBar">
+        <button type="button" class="lang-btn active" data-lang="es" title="Español">🇪🇸</button>
+        <button type="button" class="lang-btn" data-lang="gb" title="English">🇬🇧</button>
+        <button type="button" class="lang-btn" data-lang="de" title="Deutsch">🇩🇪</button>
+        <button type="button" class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
+        <button type="button" class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
+        <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
+        <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
+      </div>
+      <div id="statusText" class="status-badge">Conectando con estación...</div>
+    </div>
   </header>
 
   <div id="toast" class="toast"></div>
@@ -44,7 +65,6 @@
   </footer>
 
   <script>
-    // URL por defecto del túnel; se puede cambiar dinámicamente con ?api=https://...
     const DEFAULT_API_BASE = "https://camps-moon-leads-vital.trycloudflare.com";
     const params = new URLSearchParams(window.location.search);
     const API_BASE = (params.get("api") || localStorage.getItem("smf_api_base") || DEFAULT_API_BASE).replace(/\/$/, "");
@@ -52,8 +72,125 @@
       localStorage.setItem("smf_api_base", API_BASE);
     }
 
+    const I18N = {
+      es: {
+        title: "Stamp My Face · Checkout",
+        connecting: "Conectando con estación...",
+        inQueue: n => `En cola: ${n} sellos`,
+        noConn: url => `Sin conexión con estación (${url})`,
+        selectedSummary: (s, u) => `Seleccionados: ${s} sellos | Total unidades: ${u}`,
+        sendToProd: "Enviar a producción",
+        included: "✓ Incluido en lote",
+        select: "Seleccionar",
+        del: "Borrar",
+        sentToast: id => `Lote enviado (${id})`
+      },
+      gb: {
+        title: "Stamp My Face · Checkout",
+        connecting: "Connecting to station...",
+        inQueue: n => `In queue: ${n} stamps`,
+        noConn: url => `No connection to station (${url})`,
+        selectedSummary: (s, u) => `Selected: ${s} stamps | Total units: ${u}`,
+        sendToProd: "Send to production",
+        included: "✓ Included in batch",
+        select: "Select",
+        del: "Delete",
+        sentToast: id => `Batch sent (${id})`
+      },
+      de: {
+        title: "Stamp My Face · Checkout",
+        connecting: "Verbinde mit Station...",
+        inQueue: n => `In Warteschlange: ${n} Stempel`,
+        noConn: url => `Keine Verbindung zur Station (${url})`,
+        selectedSummary: (s, u) => `Ausgewählt: ${s} Stempel | Einheiten gesamt: ${u}`,
+        sendToProd: "An Produktion senden",
+        included: "✓ Im Auftrag enthalten",
+        select: "Auswählen",
+        del: "Löschen",
+        sentToast: id => `Auftrag gesendet (${id})`
+      },
+      fr: {
+        title: "Stamp My Face · Checkout",
+        connecting: "Connexion à la station...",
+        inQueue: n => `En file : ${n} tampons`,
+        noConn: url => `Sans connexion à la station (${url})`,
+        selectedSummary: (s, u) => `Sélectionnés : ${s} tampons | Unités totales : ${u}`,
+        sendToProd: "Envoyer en production",
+        included: "✓ Inclus dans le lot",
+        select: "Sélectionner",
+        del: "Supprimer",
+        sentToast: id => `Lot envoyé (${id})`
+      },
+      pt: {
+        title: "Stamp My Face · Checkout",
+        connecting: "Conectando à estação...",
+        inQueue: n => `Na fila: ${n} carimbos`,
+        noConn: url => `Sem conexão com a estação (${url})`,
+        selectedSummary: (s, u) => `Selecionados: ${s} carimbos | Total de unidades: ${u}`,
+        sendToProd: "Enviar para produção",
+        included: "✓ Incluído no lote",
+        select: "Selecionar",
+        del: "Excluir",
+        sentToast: id => `Lote enviado (${id})`
+      },
+      cn: {
+        title: "Stamp My Face · 结账与队列",
+        connecting: "正在连接工作站...",
+        inQueue: n => `队列中：${n} 个印章`,
+        noConn: url => `未连接工作站 (${url})`,
+        selectedSummary: (s, u) => `已选：${s} 个印章 | 总数量：${u}`,
+        sendToProd: "发送到生产",
+        included: "✓ 已加入批次",
+        select: "选择",
+        del: "删除",
+        sentToast: id => `批次已发送 (${id})`
+      },
+      ua: {
+        title: "Stamp My Face · Оформлення та черга",
+        connecting: "Підключення до станції...",
+        inQueue: n => `У черзі: ${n} печаток`,
+        noConn: url => `Немає зв'язку зі станцією (${url})`,
+        selectedSummary: (s, u) => `Обрано: ${s} печаток | Усього одиниць: ${u}`,
+        sendToProd: "Надіслати у виробництво",
+        included: "✓ Додано до партії",
+        select: "Обрати",
+        del: "Видалити",
+        sentToast: id => `Партію надіслано (${id})`
+      }
+    };
+
+    let currentLang = localStorage.getItem("smf_checkout_lang") || "es";
     let items = [];
     let state = {};
+    let hasConnected = false;
+
+    function L(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key];
+    }
+
+    function applyLang(lang) {
+      currentLang = I18N[lang] ? lang : "es";
+      localStorage.setItem("smf_checkout_lang", currentLang);
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+      document.getElementById("pageTitle").textContent = L("title");
+      document.getElementById("confirmBtn").textContent = L("sendToProd");
+      const statusEl = document.getElementById("statusText");
+      if (statusEl.classList.contains("error")) {
+        statusEl.textContent = L("noConn")(API_BASE);
+      } else if (hasConnected) {
+        statusEl.textContent = L("inQueue")(items.length);
+      } else {
+        statusEl.textContent = L("connecting");
+      }
+      render();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -69,17 +206,18 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         items = data.items || [];
+        hasConnected = true;
         for (const it of items) {
           if (!state[it.stamp_id]) {
             state[it.stamp_id] = { selected: false, copies: 1 };
           }
         }
         statusEl.className = "status-badge";
-        statusEl.textContent = `En cola: ${items.length} sellos`;
+        statusEl.textContent = L("inQueue")(items.length);
         render();
       } catch (err) {
         statusEl.className = "status-badge error";
-        statusEl.textContent = `Sin conexión con estación (${API_BASE})`;
+        statusEl.textContent = L("noConn")(API_BASE);
       }
     }
 
@@ -124,7 +262,7 @@
         const data = await res.json();
         if (res.ok && data.ok) {
           for (const c of chosen) delete state[c.stamp_id];
-          showToast(`Lote enviado (${data.order_id})`);
+          showToast(L("sentToast")(data.order_id));
           cargarCola();
         }
       } finally {
@@ -158,18 +296,18 @@
           <div class="meta"><strong>${(it.source || "QR").toUpperCase()}</strong> · ${it.stamp_id}</div>
           <div class="copies">${copiesHtml}</div>
           <div class="row-actions">
-            <button class="btn-select">${st.selected ? "✓ Incluido en lote" : "Seleccionar"}</button>
-            <button class="btn-delete" onclick="borrarItem('${it.stamp_id}', event)">Borrar</button>
+            <button class="btn-select">${st.selected ? L("included") : L("select")}</button>
+            <button class="btn-delete" onclick="borrarItem('${it.stamp_id}', event)">${L("del")}</button>
           </div>
         `;
         grid.appendChild(card);
       }
 
-      document.getElementById("summaryText").textContent =
-        `Seleccionados: ${selCount} sellos | Total unidades: ${totalUnits}`;
+      document.getElementById("summaryText").textContent = L("selectedSummary")(selCount, totalUnits);
       document.getElementById("confirmBtn").disabled = selCount === 0;
     }
 
+    applyLang(currentLang);
     cargarCola();
     setInterval(cargarCola, 2500);
   </script>
