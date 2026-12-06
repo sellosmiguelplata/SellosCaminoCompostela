@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stamp My Face — Checkout & Cola</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #14181f; color: #f5f7fa; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 28px; background: #1d232d; border-bottom: 1px solid #2e3746; }
+    h1 { margin: 0; font-size: 22px; color: #f0b429; }
+    .status-badge { font-size: 14px; color: #cbd5e1; }
+    .status-badge.error { color: #fca5a5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding: 24px 28px 120px; }
+    .card { background: #1d232d; border: 2px solid #2e3746; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s ease; }
+    .card.selected { border-color: #f0b429; box-shadow: 0 0 0 2px rgba(240, 180, 41, 0.25); }
+    .card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 50%; }
+    .meta { font-size: 13px; color: #cbd5e1; word-break: break-all; }
+    .copies { display: flex; gap: 6px; justify-content: space-between; }
+    .copies button { flex: 1; padding: 8px 0; border: 1px solid #435066; background: #262e3b; color: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .copies button.active { background: #f0b429; color: #14181f; border-color: #f0b429; }
+    .row-actions { display: flex; gap: 8px; }
+    .btn-select { flex: 1; padding: 9px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #2f3b4e; color: #fff; }
+    .card.selected .btn-select { background: #3b4b63; color: #f0b429; }
+    .btn-delete { padding: 9px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #7f1d1d; color: #fecaca; }
+    footer { position: fixed; bottom: 0; left: 0; right: 0; background: #1d232d; border-top: 1px solid #2e3746; padding: 16px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .btn-confirm { padding: 14px 26px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #f0b429; color: #14181f; cursor: pointer; }
+    .btn-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .toast { position: fixed; top: 76px; right: 24px; background: #14532d; color: #dcfce7; border: 1px solid #22c55e; padding: 12px 18px; border-radius: 10px; font-weight: bold; display: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stamp My Face · Checkout</h1>
+    <div id="statusText" class="status-badge">Conectando con estación...</div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <div id="summaryText">Seleccionados: 0 sellos | Total unidades: 0</div>
+    <button id="confirmBtn" class="btn-confirm" onclick="confirmarSeleccion()" disabled>Enviar a producción</button>
+  </footer>
+
+  <script>
+    // URL por defecto del túnel; se puede cambiar dinámicamente con ?api=https://...
+    const DEFAULT_API_BASE = "https://camps-moon-leads-vital.trycloudflare.com";
+    const params = new URLSearchParams(window.location.search);
+    const API_BASE = (params.get("api") || localStorage.getItem("smf_api_base") || DEFAULT_API_BASE).replace(/\/$/, "");
+    if (params.get("api")) {
+      localStorage.setItem("smf_api_base", API_BASE);
+    }
+
+    let items = [];
+    let state = {};
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    async function cargarCola() {
+      const statusEl = document.getElementById("statusText");
+      try {
+        const res = await fetch(`${API_BASE}/api/cola`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        items = data.items || [];
+        for (const it of items) {
+          if (!state[it.stamp_id]) {
+            state[it.stamp_id] = { selected: false, copies: 1 };
+          }
+        }
+        statusEl.className = "status-badge";
+        statusEl.textContent = `En cola: ${items.length} sellos`;
+        render();
+      } catch (err) {
+        statusEl.className = "status-badge error";
+        statusEl.textContent = `Sin conexión con estación (${API_BASE})`;
+      }
+    }
+
+    function toggleSelect(id) {
+      state[id].selected = !state[id].selected;
+      render();
+    }
+
+    function setCopies(id, n, ev) {
+      ev.stopPropagation();
+      state[id].copies = n;
+      state[id].selected = true;
+      render();
+    }
+
+    async function borrarItem(id, ev) {
+      ev.stopPropagation();
+      await fetch(`${API_BASE}/api/borrar/${encodeURIComponent(id)}`, { method: "DELETE" });
+      delete state[id];
+      cargarCola();
+    }
+
+    async function confirmarSeleccion() {
+      const chosen = [];
+      for (const it of items) {
+        const st = state[it.stamp_id];
+        if (st && st.selected) {
+          chosen.push({ stamp_id: it.stamp_id, copies: st.copies });
+        }
+      }
+      if (chosen.length === 0) return;
+
+      const btn = document.getElementById("confirmBtn");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/confirmar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ station: "camino_station", items: chosen })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          for (const c of chosen) delete state[c.stamp_id];
+          showToast(`Lote enviado (${data.order_id})`);
+          cargarCola();
+        }
+      } finally {
+        render();
+      }
+    }
+
+    function render() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      let selCount = 0;
+      let totalUnits = 0;
+
+      for (const it of items) {
+        const st = state[it.stamp_id] || { selected: false, copies: 1 };
+        if (st.selected) {
+          selCount += 1;
+          totalUnits += st.copies;
+        }
+
+        const card = document.createElement("div");
+        card.className = `card ${st.selected ? "selected" : ""}`;
+        card.onclick = () => toggleSelect(it.stamp_id);
+
+        const copiesHtml = [1, 2, 3, 4, 5].map(n =>
+          `<button class="${st.copies === n ? "active" : ""}" onclick="setCopies('${it.stamp_id}', ${n}, event)">${n}x</button>`
+        ).join("");
+
+        card.innerHTML = `
+          <img src="${API_BASE}/borradores/${encodeURIComponent(it.image_file)}" alt="${it.stamp_id}" />
+          <div class="meta"><strong>${(it.source || "QR").toUpperCase()}</strong> · ${it.stamp_id}</div>
+          <div class="copies">${copiesHtml}</div>
+          <div class="row-actions">
+            <button class="btn-select">${st.selected ? "✓ Incluido en lote" : "Seleccionar"}</button>
+            <button class="btn-delete" onclick="borrarItem('${it.stamp_id}', event)">Borrar</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.getElementById("summaryText").textContent =
+        `Seleccionados: ${selCount} sellos | Total unidades: ${totalUnits}`;
+      document.getElementById("confirmBtn").disabled = selCount === 0;
+    }
+
+    cargarCola();
+    setInterval(cargarCola, 2500);
+  </script>
+</body>
+</html>
