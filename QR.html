@@ -38,8 +38,12 @@ body{
 .lang-btn{
   background:#191e2b;border:1.5px solid var(--line);color:var(--txt);
   padding:6px 10px;border-radius:10px;font-size:1.25rem;cursor:pointer;
+  transition:.15s;
 }
-.lang-btn.active{border-color:var(--gold);box-shadow:0 0 12px rgba(216,178,95,.35);}
+.lang-btn.active{
+  border-color:var(--gold);background:#232a3b;
+  box-shadow:0 0 12px rgba(216,178,95,.35);
+}
 h1{margin:0 0 8px;font-size:1.7rem;color:var(--gold);font-weight:800;}
 p{margin:0 0 20px;color:var(--txt-dim);font-size:.95rem;line-height:1.4;}
 input[type="file"]{display:none;}
@@ -89,16 +93,65 @@ input[type="file"]{display:none;}
 const QR_WEBHOOK_URL = "https://hook.eu1.make.com/cefuk6tab3wwawyvmjg36rg92jh9pnbd";
 const params = new URLSearchParams(window.location.search);
 const SESION = params.get("sesion") || "";
-const INIT_LANG = params.get("lang") || "es";
+const INIT_LANG = (params.get("lang") || "es").toLowerCase();
 
 const TEXTS = {
-  es: { title: "Sello del Peregrino", sub: "Selecciona la foto desde tu galería personal.", pick: "📷 Elegir Foto", sending: "Enviando foto...", done: "¡Listo! Ya puedes mirar la pantalla." , err: "Error al enviar la foto. Inténtalo de nuevo." },
-  gb: { title: "Pilgrim Stamp", sub: "Select the photo from your gallery.", pick: "📷 Choose Photo", sending: "Sending photo...", done: "Done! Look at the screen now.", err: "Error sending photo. Please try again." },
-  de: { title: "Pilgerstempel", sub: "Wähle ein Foto aus deiner Galerie.", pick: "📷 Foto wählen", sending: "Foto wird gesendet...", done: "Fertig! Schau jetzt auf den Bildschirm.", err: "Fehler beim Senden. Bitte erneut versuchen." },
-  fr: { title: "Tampon du Pèlerin", sub: "Choisis une photo depuis ta galerie.", pick: "📷 Choisir une photo", sending: "Envoi de la photo...", done: "C'est prêt ! Regarde l'écran.", err: "Erreur d'envoi. Réessaie." },
-  pt: { title: "Carimbo do Peregrino", sub: "Escolha a foto da sua galeria.", pick: "📷 Escolher Foto", sending: "Enviando foto...", done: "Pronto! Olhe para a tela.", err: "Erro ao enviar. Tente novamente." },
-  cn: { title: "朝圣者印章", sub: "从相册中选择照片。", pick: "📷 选择照片", sending: "正在发送照片...", done: "完成！请查看屏幕。", err: "发送失败，请重试。" },
-  ua: { title: "Печатка паломника", sub: "Виберіть фото з галереї.", pick: "📷 Вибрати фото", sending: "Надсилання фото...", done: "Готово! Погляньте на екран.", err: "Помилка надсилання. Спробуйте ще раз." }
+  es: {
+    title: "Sello del Peregrino",
+    sub: "Selecciona la foto desde tu galería personal.",
+    pick: "📷 Elegir Foto",
+    sending: "Enviando foto...",
+    done: "¡Listo! Ya puedes mirar la pantalla.",
+    err: "Error al enviar la foto. Inténtalo de nuevo."
+  },
+  gb: {
+    title: "Pilgrim Stamp",
+    sub: "Select the photo from your gallery.",
+    pick: "📷 Choose Photo",
+    sending: "Sending photo...",
+    done: "Done! Look at the screen now.",
+    err: "Error sending photo. Please try again."
+  },
+  de: {
+    title: "Pilgerstempel",
+    sub: "Wähle ein Foto aus deiner Galerie.",
+    pick: "📷 Foto wählen",
+    sending: "Foto wird gesendet...",
+    done: "Fertig! Schau jetzt auf den Bildschirm.",
+    err: "Fehler beim Senden. Bitte erneut versuchen."
+  },
+  fr: {
+    title: "Tampon du Pèlerin",
+    sub: "Choisis une photo depuis ta galerie.",
+    pick: "📷 Choisir une photo",
+    sending: "Envoi de la photo...",
+    done: "C'est prêt ! Regarde l'écran.",
+    err: "Erreur d'envoi. Réessaie."
+  },
+  pt: {
+    title: "Carimbo do Peregrino",
+    sub: "Escolha a foto da sua galeria.",
+    pick: "📷 Escolher Foto",
+    sending: "Enviando foto...",
+    done: "Pronto! Olhe para a tela.",
+    err: "Erro ao enviar. Tente novamente."
+  },
+  cn: {
+    title: "朝圣者印章",
+    sub: "从相册中选择照片。",
+    pick: "📷 选择照片",
+    sending: "正在发送照片...",
+    done: "完成！请查看屏幕。",
+    err: "发送失败，请重试。"
+  },
+  ua: {
+    title: "Печатка паломника",
+    sub: "Виберіть фото з галереї.",
+    pick: "📷 Вибрати фото",
+    sending: "Надсилання фото...",
+    done: "Готово! Погляньте на екран.",
+    err: "Помилка надсилання. Спробуйте ще раз."
+  }
 };
 
 let lang = TEXTS[INIT_LANG] ? INIT_LANG : "es";
@@ -112,6 +165,7 @@ function setStatus(type, msg){
 
 function applyLang(l){
   lang = TEXTS[l] ? l : "es";
+  document.documentElement.lang = lang;
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   const t = TEXTS[lang];
   $("title").textContent = t.title;
