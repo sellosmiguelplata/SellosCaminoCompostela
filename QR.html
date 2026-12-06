@@ -90,7 +90,7 @@ input[type="file"]{display:none;}
 </div>
 
 <script>
-const QR_WEBHOOK_URL = "https://hook.eu1.make.com/cefuk6tab3wwawyvmjg36rg92jh9pnbd";
+const QR_WEBHOOK_URL = "https://hook.eu1.make.com/5k5pbmm8hm86kd02veu5gv4xo581jiy9";
 const params = new URLSearchParams(window.location.search);
 const SESION = params.get("sesion") || "";
 const INIT_LANG = (params.get("lang") || "es").toLowerCase();
@@ -174,7 +174,7 @@ $("fileInput").addEventListener("change", async e => {
     const res = await fetch(QR_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sesion: SESION, lang, image: dataUrl })
+      body: JSON.stringify({ sesion: SESION, lang, imagen: dataUrl })
     });
     if(!res.ok) throw new Error("HTTP " + res.status);
     setStatus("ok", TEXTS[lang].done);
