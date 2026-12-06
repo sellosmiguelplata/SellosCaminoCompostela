@@ -266,11 +266,32 @@ input[type="range"] { flex: 1; max-width: 180px; }
   background:var(--card);border:2px solid var(--gold);border-radius:18px;
   padding:18px 24px;max-width:460px;width:92%;text-align:center;margin:8px 0;
 }
+
+@keyframes screen2Pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(216,178,95,.35); }
+  50% { transform: scale(1.02); box-shadow: 0 0 36px rgba(216,178,95,.68); }
+}
+.screen2-banner{
+  margin-top: 14px;
+  max-width: 520px;
+  width: 94%;
+  background: linear-gradient(135deg, rgba(216,178,95,.26), rgba(47,158,107,.28));
+  border: 2.5px solid var(--gold);
+  border-radius: 18px;
+  padding: 14px 18px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(1.05rem, 3vw, 1.5rem);
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  animation: screen2Pulse 2.2s infinite ease-in-out;
+}
 </style>
 </head>
 <body>
 
-<div id="buildTag">KIOSK v6.2</div>
+<div id="buildTag">KIOSK v6.3</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -468,6 +489,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
     </div>
     <p class="sub" data-t="doneSub">Pasa por el mostrador para abonar y recoger tu sello.</p>
     <button class="btn ghost" id="btnDoneNow" data-t="finish">Finalizar</button>
+    <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
   </div>
 </section>
 
@@ -536,6 +558,7 @@ const I18N = {
    aiErrTitle:"No hemos podido crear el dibujo",aiErrMsg:"El servicio no responde. Inténtalo de nuevo.",
    tmTitle:"¿Imprimimos tu sello?",tmMsg:"Se ha acabado el tiempo de edición.",
    doneTitle:"¡Buen Camino!",doneSub:"Pasa por el mostrador para abonar y recoger tu sello.",finish:"Finalizar",
+   goToScreen2:"👉 DIRÍGETE A LA PANTALLA 2",
    opt1:"Sello 1",opt2:"Sello 2",opt3:"Sello 3",opt4:"Sello 4",
    lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Sello:",
    lblPickup:"🕒 Entrega:", pickupNow:"⚡ Ahora mismo", pickupTomorrow:"📅 Recoger mañana",
@@ -552,6 +575,7 @@ const I18N = {
    aiErrTitle:"We could not create the drawing",aiErrMsg:"Service not responding.",
    tmTitle:"Shall we print?",tmMsg:"Time is over.",
    doneTitle:"Buen Camino!",doneSub:"Please pay and collect your stamp at the counter.",finish:"Finish",
+   goToScreen2:"👉 GO TO SCREEN 2",
    opt1:"Stamp 1",opt2:"Stamp 2",opt3:"Stamp 3",opt4:"Stamp 4",
    lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Stamp:",
    lblPickup:"🕒 Pickup:", pickupNow:"⚡ Right now", pickupTomorrow:"📅 Pick up tomorrow",
@@ -568,6 +592,7 @@ const I18N = {
    aiErrTitle:"Fehler",aiErrMsg:"Dienst antwortet nicht.",
    tmTitle:"Drucken?",tmMsg:"Zeit abgelaufen.",
    doneTitle:"Buen Camino!",doneSub:"Bitte am Tresen bezahlen und abholen.",finish:"Beenden",
+   goToScreen2:"👉 GEHE ZU BILDSCHIRM 2",
    opt1:"Stempel 1",opt2:"Stempel 2",opt3:"Stempel 3",opt4:"Stempel 4",
    lblChooseColor:"👉 Farbe:", lblChooseStamp:"👉 Stempel:",
    lblPickup:"🕒 Abholung:", pickupNow:"⚡ Sofort", pickupTomorrow:"📅 Morgen abholen",
@@ -584,6 +609,7 @@ const I18N = {
    aiErrTitle:"Erreur",aiErrMsg:"Pas de réponse.",
    tmTitle:"On imprime ?",tmMsg:"Temps écoulé.",
    doneTitle:"Buen Camino !",doneSub:"Passez au comptoir pour régler et récupérer.",finish:"Terminer",
+   goToScreen2:"👉 DIRIGE-TOI VERS L'ÉCRAN 2",
    opt1:"Tampon 1",opt2:"Tampon 2",opt3:"Tampon 3",opt4:"Tampon 4",
    lblChooseColor:"👉 Couleur :", lblChooseStamp:"👉 Tampon :",
    lblPickup:"🕒 Retrait :", pickupNow:"⚡ Maintenant", pickupTomorrow:"📅 Retrait demain",
@@ -600,6 +626,7 @@ const I18N = {
    aiErrTitle:"Erro",aiErrMsg:"Sem resposta.",
    tmTitle:"Imprimir?",tmMsg:"Tempo esgotado.",
    doneTitle:"Buen Camino!",doneSub:"Passe no balcão para pagar e retirar.",finish:"Finalizar",
+   goToScreen2:"👉 VÁ PARA A TELA 2",
    opt1:"Carimbo 1",opt2:"Carimbo 2",opt3:"Carimbo 3",opt4:"Carimbo 4",
    lblChooseColor:"👉 Cor:", lblChooseStamp:"👉 Carimbo:",
    lblPickup:"🕒 Entrega:", pickupNow:"⚡ Agora mesmo", pickupTomorrow:"📅 Retirar amanhã",
@@ -616,6 +643,7 @@ const I18N = {
    aiErrTitle:"错误",aiErrMsg:"无响应",
    tmTitle:"打印？",tmMsg:"时间到",
    doneTitle:"一路平安!",doneSub:"请到柜台付款并领取印章。",finish:"完成",
+   goToScreen2:"👉 请前往屏幕 2",
    opt1:"印章 1",opt2:"印章 2",opt3:"印章 3",opt4:"印章 4",
    lblChooseColor:"👉 颜色:", lblChooseStamp:"👉 印章:",
    lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取",
@@ -632,6 +660,7 @@ const I18N = {
    aiErrTitle:"Помилка",aiErrMsg:"Немає відповіді.",
    tmTitle:"Друкувати?",tmMsg:"Час вийшов.",
    doneTitle:"Buen Camino!",doneSub:"Підійдіть до стійки для оплати та отримання.",finish:"Завершити",
+   goToScreen2:"👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
    opt1:"Печатка 1",opt2:"Печатка 2",opt3:"Печатка 3",opt4:"Печатка 4",
    lblChooseColor:"👉 Колір:", lblChooseStamp:"👉 Печатка:",
    lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра",
