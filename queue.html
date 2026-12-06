@@ -61,27 +61,6 @@ button{font-family:inherit}
   box-shadow:0 0 18px rgba(216,178,95,.32);transform:translateY(-1px);
 }
 
-@keyframes nextScreenBannerPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(216,178,95,.35); }
-  50% { transform: scale(1.015); box-shadow: 0 0 34px rgba(216,178,95,.65); }
-}
-
-.next-screen-banner{
-  display:none;
-  background:linear-gradient(135deg, rgba(216,178,95,.26), rgba(47,158,107,.28));
-  border:2.5px solid var(--gold);
-  border-radius:18px;
-  padding:16px 18px;
-  text-align:center;
-  color:#fff;
-  font-size:clamp(1.15rem, 3.8vw, 1.65rem);
-  font-weight:900;
-  letter-spacing:.03em;
-  text-transform:uppercase;
-  animation:nextScreenBannerPulse 2.2s infinite ease-in-out;
-}
-.next-screen-banner.show{display:block;}
-
 .card-box{
   background:var(--card);border:1px solid var(--line);border-radius:20px;
   padding:18px;display:flex;flex-direction:column;gap:14px;
@@ -198,6 +177,27 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
 .status-msg.show{display:block}
 .status-msg.ok{background:rgba(47,158,107,.18);border:1px solid var(--ok);color:#a7f3d0}
 .status-msg.err{background:rgba(208,83,74,.2);border:1px solid var(--err);color:#fecaca}
+
+@keyframes nextScreenBannerPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(216,178,95,.35); }
+  50% { transform: scale(1.015); box-shadow: 0 0 34px rgba(216,178,95,.65); }
+}
+
+.next-screen-banner{
+  display:none;
+  background:linear-gradient(135deg, rgba(216,178,95,.26), rgba(47,158,107,.28));
+  border:2.5px solid var(--gold);
+  border-radius:18px;
+  padding:16px 18px;
+  text-align:center;
+  color:#fff;
+  font-size:clamp(1.15rem, 3.8vw, 1.65rem);
+  font-weight:900;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  animation:nextScreenBannerPulse 2.2s infinite ease-in-out;
+}
+.next-screen-banner.show{display:block;}
 </style>
 </head>
 <body>
@@ -216,8 +216,6 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
     <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
     <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
   </div>
-
-  <div class="next-screen-banner" id="nextScreenBanner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
 
   <div class="card-box">
     <div class="camino-head">
@@ -280,6 +278,7 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
     </button>
 
     <div class="status-msg" id="statusMsg"></div>
+    <div class="next-screen-banner" id="nextScreenBanner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
   </div>
 </div>
 
