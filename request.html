@@ -1,804 +1,101 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Sello Queue · Camino de Santiago</title>
-<style>
-:root{
-  --ink:#8a2222;
-  --bg0:#050608;
-  --bg1:#0c0f14;
-  --card:#12161f;
-  --card2:#191e2b;
-  --line:#2a3142;
-  --txt:#f4f5f8;
-  --txt-dim:#9ba5b8;
-  --gold:#d8b25f;
-  --gold-soft:rgba(216,178,95,.14);
-  --ok:#2f9e6b;
-  --err:#d0534a;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;margin:0}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:
-    radial-gradient(90% 55% at 50% 0%, rgba(216,178,95,.09) 0%, transparent 65%),
-    linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 42%, var(--bg0) 100%);
-  color:var(--txt);
-  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
-}
-button{font-family:inherit}
-
-.wrap{
-  width:100%;max-width:720px;margin:0 auto;
-  display:flex;flex-direction:column;gap:14px;
-}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.brand{
-  font-size:.86rem;letter-spacing:.22em;text-transform:uppercase;
-  color:var(--gold);font-weight:800;display:inline-flex;align-items:center;gap:8px;
-}
-.tag{
-  font-size:.72rem;letter-spacing:.12em;padding:5px 11px;border-radius:999px;
-  background:var(--card);border:1px solid rgba(216,178,95,.35);color:var(--gold);font-weight:800;
-}
-
-.langs{
-  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
-}
-.lang-btn{
-  background:var(--card);border:1.5px solid var(--line);color:var(--txt);
-  padding:8px 14px;border-radius:12px;font-size:1.5rem;font-weight:800;cursor:pointer;
-  min-width:58px;min-height:46px;transition:.18s;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.lang-btn.active{
-  background:rgba(216,178,95,.18);border-color:var(--gold);color:var(--gold);
-  box-shadow:0 0 18px rgba(216,178,95,.32);transform:translateY(-1px);
-}
-
-.screen2-banner{
-  background:linear-gradient(135deg, rgba(216,178,95,.24), rgba(138,34,34,.36));
-  border:2.5px solid var(--gold);
-  border-radius:16px;
-  padding:14px 18px;
-  text-align:center;
-  color:#fff;
-  font-size:clamp(1.15rem, 3.8vw, 1.65rem);
-  font-weight:900;
-  letter-spacing:.03em;
-  text-transform:uppercase;
-  box-shadow:0 0 26px rgba(216,178,95,.35);
-}
-
-.card-box{
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:18px;display:flex;flex-direction:column;gap:14px;
-  box-shadow:0 18px 45px rgba(0,0,0,.65);
-}
-.camino-head{text-align:center;display:flex;flex-direction:column;gap:4px}
-.camino-shell{font-size:1.5rem;line-height:1}
-h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:800;letter-spacing:.01em}
-.sub{color:var(--txt-dim);text-align:center;font-size:.9rem;margin:0}
-
-.upload-zone{
-  border:1.5px dashed rgba(216,178,95,.65);border-radius:16px;padding:16px;
-  background:var(--gold-soft);text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-}
-.upload-zone input[type="file"]{display:none}
-.photo-actions{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:460px;
-}
-
-.camera-box{
-  display:none;flex-direction:column;align-items:center;gap:10px;
-  width:100%;max-width:340px;background:#07090d;border:1px solid var(--line);
-  border-radius:16px;padding:12px;
-}
-.camera-box.show{display:flex}
-.camera-box video{
-  width:210px;height:210px;border-radius:50%;object-fit:cover;
-  transform:scaleX(-1);border:3px solid var(--gold);background:#000;
-}
-
-.preview-wrap{
-  width:176px;height:176px;border-radius:50%;overflow:hidden;
-  border:3px solid var(--gold);background:#fff;
-  display:none;align-items:center;justify-content:center;margin:2px auto;
-  box-shadow:0 8px 26px rgba(0,0,0,.55);
-}
-.preview-wrap.show{display:flex}
-.preview-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-.file-meta{font-size:.82rem;color:var(--txt-dim);word-break:break-all}
-
-.row-group{display:flex;flex-direction:column;gap:7px}
-.row-label{
-  font-size:.84rem;font-weight:800;color:var(--gold);
-  letter-spacing:.04em;text-transform:uppercase;
-}
-
-.color-pickers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.color-btn{
-  height:40px;border:2px solid var(--line);border-radius:12px;cursor:pointer;transition:.18s;
-}
-.color-btn.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,178,95,.28)}
-
-.design-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.design-btn{
-  background:var(--card2);border:2px solid var(--line);color:var(--txt);
-  border-radius:14px;padding:8px 6px;cursor:pointer;font-size:.78rem;font-weight:700;
-  text-align:center;transition:.18s;display:flex;flex-direction:column;align-items:center;gap:6px;
-}
-.design-btn canvas{
-  width:100%;max-width:96px;aspect-ratio:1/1;border-radius:50%;
-  background:#fff;display:block;
-}
-.design-btn.sel{
-  border-color:var(--gold);color:var(--gold);background:#202738;
-  box-shadow:0 0 0 3px rgba(216,178,95,.25);
-}
-
-.pickup-pickers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.pickup-btn{
-  background:var(--card2);border:2px solid var(--line);color:var(--txt);
-  border-radius:12px;padding:11px 8px;font-size:.85rem;font-weight:800;
-  cursor:pointer;transition:.18s;
-}
-.pickup-btn.sel{
-  border-color:var(--gold);color:var(--gold);background:#202738;
-  box-shadow:0 0 0 3px rgba(216,178,95,.25);
-}
-
-.privacy-box{
-  display:flex;align-items:center;gap:12px;width:100%;
-  border:2px solid rgba(216,178,95,.5);padding:12px 14px;border-radius:14px;
-  background:var(--card2);cursor:pointer;transition:.18s;text-align:left;color:var(--txt);
-}
-.privacy-box.accepted{
-  border-color:var(--ok);background:rgba(47,158,107,.16);
-}
-.privacy-check{
-  width:24px;height:24px;min-width:24px;border-radius:8px;
-  border:2px solid var(--gold);background:var(--bg0);color:#fff;
-  display:inline-flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:1rem;
-}
-.privacy-box.accepted .privacy-check{
-  background:var(--ok);border-color:var(--ok);
-}
-.privacy-text{font-size:.86rem;font-weight:700;line-height:1.3}
-
-.btn{
-  border:none;border-radius:14px;cursor:pointer;font-weight:800;
-  padding:12px 14px;font-size:.94rem;min-height:46px;
-  background:var(--ink);color:#fff;transition:transform .12s ease,opacity .2s;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-}
-.btn:active{transform:scale(.98)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
-.btn.ok{background:var(--ok);font-size:1.08rem;min-height:54px;width:100%}
-
-.status-msg{
-  padding:12px 14px;border-radius:12px;font-size:.88rem;font-weight:700;
-  display:none;line-height:1.35;
-}
-.status-msg.show{display:block}
-.status-msg.ok{background:rgba(47,158,107,.18);border:1px solid var(--ok);color:#a7f3d0}
-.status-msg.err{background:rgba(208,83,74,.2);border:1px solid var(--err);color:#fecaca}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="tituloDoc">Sube tu foto</title>
+  <style>
+    body { background-color: #161a22; color: white; font-family: sans-serif; text-align: center; padding: 50px 20px; }
+    h1 { color: #d8b25f; }
+    .boton { background-color: #2f9e6b; color: white; border: none; padding: 20px 40px; font-size: 20px; font-weight: bold; border-radius: 15px; margin-top: 30px; cursor: pointer; }
+    #mensaje { margin-top: 20px; font-size: 18px; color: #9aa4b8; font-weight: bold; }
+    #miniatura { max-width: 250px; border-radius: 15px; margin-top: 20px; border: 3px solid #d8b25f; display: none; }
+    .oculto { display: none !important; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand"><span>🐚</span><span>Ultreia et Suseia</span></div>
-    <div class="tag">SELLO QUEUE</div>
-  </div>
 
-  <div class="langs" id="langBar">
-    <button type="button" class="lang-btn active" data-lang="es" title="Español">🇪🇸</button>
-    <button type="button" class="lang-btn" data-lang="gb" title="English">🇬🇧</button>
-    <button type="button" class="lang-btn" data-lang="de" title="Deutsch">🇩🇪</button>
-    <button type="button" class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
-    <button type="button" class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
-    <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
-    <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
-  </div>
+  <h1 id="tituloPrincipal">Sello del Peregrino</h1>
+  <p id="subtitulo">Selecciona la foto desde tu galería personal.</p>
 
-  <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
+  <input type="file" id="selectorFoto" accept="image/*" style="display: none;">
+  <button class="boton" id="btnElegir" onclick="document.getElementById('selectorFoto').click()">📸 Elegir Foto</button>
 
-  <div class="card-box">
-    <div class="camino-head">
-      <div class="camino-shell">🐚</div>
-      <h1 data-t="title">Sello Queue · Pedido con Foto</h1>
-      <p class="sub" data-t="subtitle">Sube una imagen o hazte un selfie y configura tu sello del Camino.</p>
-    </div>
+  <br><img id="miniatura">
+  <p id="mensaje"></p>
 
-    <div class="upload-zone">
-      <input type="file" id="photoInput" accept="image/*">
-      <div class="photo-actions">
-        <button type="button" class="btn" id="btnPickPhoto" data-t="choosePhoto">📁 Upload photo</button>
-        <button type="button" class="btn ghost" id="btnTakeSelfie" data-t="takeSelfie">📸 Take selfie</button>
-      </div>
+  <script>
+    const parametros = new URLSearchParams(window.location.search);
+    const idSesion = parametros.get('sesion') || 'sesion_prueba';
+    const lang = parametros.get('lang') || 'es';
+    const URL_MAKE = "https://hook.eu1.make.com/5k5pbmm8hm86kd02veu5gv4xo581jiy9";
 
-      <div class="camera-box" id="cameraBox">
-        <video id="selfieVideo" autoplay playsinline muted></video>
-        <div style="display:flex;gap:8px;width:100%">
-          <button type="button" class="btn ok" id="btnSnapSelfie" style="min-height:42px;font-size:.9rem" data-t="snapSelfie">✓ Capturar</button>
-          <button type="button" class="btn ghost" id="btnCloseCamera" style="min-height:42px;font-size:.9rem" data-t="closeCamera">✕</button>
-        </div>
-      </div>
+    const textos = {
+      es: { title: "Sube tu foto", main: "Sello del Peregrino", sub: "Selecciona la foto desde tu galería personal.", btn: "📸 Elegir Foto", opt: "⏳ Creando tu sello mágico...", ok: "✅ ¡Sello creado! Mira la pantalla de la tablet.", err: "❌ Hubo un error al enviar. Revisa tu internet." },
+      gb: { title: "Upload your photo", main: "Pilgrim Stamp", sub: "Select a photo from your personal gallery.", btn: "📸 Choose Photo", opt: "⏳ Creating your magic stamp...", ok: "✅ Stamp created! Look at the tablet screen.", err: "❌ Error sending. Check your internet connection." },
+      de: { title: "Foto hochladen", main: "Pilgerstempel", sub: "Wähle ein Foto aus deiner persönlichen Galerie.", btn: "📸 Foto auswählen", opt: "⏳ Dein magischer Stempel wird erstellt...", ok: "✅ Stempel erstellt! Schau auf den Tablet-Bildschirm.", err: "❌ Fehler beim Senden. Bitte Internet prüfen." },
+      fr: { title: "Téléchargez votre photo", main: "Tampon du Pèlerin", sub: "Sélectionnez une photo de votre galerie personnelle.", btn: "📸 Choisir une photo", opt: "⏳ Création de votre tampon magique...", ok: "✅ Tampon créé ! Regardez l'écran de la tablette.", err: "❌ Erreur d'envoi. Vérifiez votre connexion." },
+      pt: { title: "Envie sua foto", main: "Carimbo do Peregrino", sub: "Selecione uma foto da sua galeria pessoal.", btn: "📸 Escolher Foto", opt: "⏳ Criando o seu carimbo mágico...", ok: "✅ Carimbo criado! Olhe para a tela do tablet.", err: "❌ Erro ao enviar. Verifique sua internet." },
+      cn: { title: "上传照片", main: "朝圣者印章", sub: "从您的个人相册中选择一张照片。", btn: "📸 选择照片", opt: "⏳ 正在制作您的神奇印章...", ok: "✅ 印章制作完成！请看平板屏幕。", err: "❌ 发送错误。请检查您的网络。" },
+      ua: { title: "Завантажити фото", main: "Печатка паломника", sub: "Виберіть фото з особистої галереї.", btn: "📸 Обрати фото", opt: "⏳ Створення вашої магічної печатки...", ok: "✅ Печатку створено! Подивіться на екран планшета.", err: "❌ Помилка надсилання. Перевірте інтернет." }
+    };
 
-      <div class="preview-wrap" id="previewWrap">
-        <img id="previewImg" alt="Preview">
-      </div>
-      <div class="file-meta" id="fileMeta" data-t="noPhotoYet">Ninguna imagen seleccionada</div>
-    </div>
+    const t = textos[lang] || textos.es;
+    document.getElementById('tituloDoc').innerText = t.title;
+    document.getElementById('tituloPrincipal').innerText = t.main;
+    document.getElementById('subtitulo').innerText = t.sub;
+    document.getElementById('btnElegir').innerText = t.btn;
 
-    <div class="row-group">
-      <div class="row-label" data-t="lblColor">Color</div>
-      <div class="color-pickers" id="colorPickers">
-        <button type="button" class="color-btn sel" data-color="#8a2222" style="background:#8a2222"></button>
-        <button type="button" class="color-btn" data-color="#1e3a8a" style="background:#1e3a8a"></button>
-        <button type="button" class="color-btn" data-color="#065f46" style="background:#065f46"></button>
-        <button type="button" class="color-btn" data-color="#111827" style="background:#111827"></button>
-      </div>
-    </div>
+    document.getElementById('selectorFoto').addEventListener('change', function(evento) {
+      const archivo = evento.target.files[0];
+      if (!archivo) return;
 
-    <div class="row-group">
-      <div class="row-label" data-t="lblDesign">Diseño</div>
-      <div class="design-grid" id="designGrid"></div>
-    </div>
+      // Ocultar el botón para que no suban más fotos
+      document.getElementById('btnElegir').classList.add('oculto');
+      document.getElementById('subtitulo').classList.add('oculto');
+      
+      document.getElementById('mensaje').innerText = t.opt;
+      document.getElementById('mensaje').style.color = "#d8b25f";
 
-    <div class="row-group">
-      <div class="row-label" data-t="lblPickup">Entrega</div>
-      <div class="pickup-pickers" id="pickupPickers">
-        <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Ahora mismo</button>
-        <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow">📅 Recoger mañana</button>
-      </div>
-    </div>
+      const lector = new FileReader();
+      lector.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          const scaleSize = MAX_WIDTH / img.width;
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scaleSize;
+          
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          
+          const fotoComprimida = canvas.toDataURL('image/jpeg', 0.8);
 
-    <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false">
-      <span class="privacy-check" id="privacyMark"></span>
-      <span class="privacy-text" data-t="privacy">Acepto el tratamiento de mi imagen para crear el sello (Protección de datos).</span>
-    </button>
-
-    <button type="button" class="btn ok" id="btnSubmit" disabled>
-      <span data-t="sendOrder">Enviar pedido</span>
-    </button>
-
-    <div class="status-msg" id="statusMsg"></div>
-  </div>
-</div>
-
-<script>
-const CONFIG = {
-  QUEUE_WEBHOOK_URL: "https://hook.eu1.make.com/phiridpll24la7dvtru2ezv45fkvxc5p",
-  FRAMES_BASE_URL: "https://raw.githubusercontent.com/sellosmiguelplata/SellosCaminoCompostela/main/",
-  FRAMES: [
-    { file: "marco1.jpg", key: "opt1" },
-    { file: "marco2.jpg", key: "opt2" },
-    { file: "marco3.jpg", key: "opt3" },
-    { file: "marco4.jpg", key: "opt4" }
-  ],
-  DEFAULT_LANG: "es",
-  DEFAULT_COLOR: "#8a2222",
-  DEFAULT_FRAME_INDEX: 0,
-  FRAME_THRESHOLD: 120
-};
-
-const I18N = {
-  es: {
-    title: "Sello Queue · Pedido con Foto",
-    subtitle: "Sube una imagen o hazte un selfie y configura tu sello del Camino.",
-    goToScreen2: "👉 DIRÍGETE A LA PANTALLA 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Capturar",
-    closeCamera: "✕",
-    noPhotoYet: "Ninguna imagen seleccionada",
-    selfieLabel: "Selfie del Camino",
-    lblColor: "Color",
-    lblDesign: "Diseño",
-    opt1: "Sello 1", opt2: "Sello 2", opt3: "Sello 3", opt4: "Sello 4",
-    lblPickup: "Entrega",
-    pickupNow: "⚡ Ahora mismo",
-    pickupTomorrow: "📅 Recoger mañana",
-    privacy: "Acepto el tratamiento de mi imagen para crear el sello (Protección de datos).",
-    sendOrder: "Enviar pedido",
-    errNeedPhotoAndPrivacy: "Elige una foto o selfie y acepta la protección de datos.",
-    errCamera: "No se pudo abrir la cámara. Usa Upload photo.",
-    errSend: "No se pudo enviar el pedido. Inténtalo de nuevo.",
-    sending: "Enviando imagen… El aviso de privacidad se ha desactivado al iniciar el envío.",
-    sentOk: "¡Buen Camino! Pedido enviado correctamente. Dirígete a la Pantalla 2."
-  },
-  gb: {
-    title: "Sello Queue · Photo Order",
-    subtitle: "Upload an image or take a selfie and configure your pilgrim stamp.",
-    goToScreen2: "👉 GO TO SCREEN 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Capture",
-    closeCamera: "✕",
-    noPhotoYet: "No image selected",
-    selfieLabel: "Camino Selfie",
-    lblColor: "Color",
-    lblDesign: "Design",
-    opt1: "Stamp 1", opt2: "Stamp 2", opt3: "Stamp 3", opt4: "Stamp 4",
-    lblPickup: "Pickup",
-    pickupNow: "⚡ Right now",
-    pickupTomorrow: "📅 Pick up tomorrow",
-    privacy: "I agree to the processing of my photo to create the stamp (Data protection).",
-    sendOrder: "Send order",
-    errNeedPhotoAndPrivacy: "Select a photo or selfie and accept data protection.",
-    errCamera: "Could not open camera. Please use Upload photo.",
-    errSend: "Could not send order. Please try again.",
-    sending: "Sending photo… Data protection unchecked while order is on its way.",
-    sentOk: "Buen Camino! Order sent successfully. Go to Screen 2."
-  },
-  de: {
-    title: "Sello Queue · Bestellung mit Foto",
-    subtitle: "Lade ein Bild hoch oder mach ein Selfie und wähle deinen Stempel.",
-    goToScreen2: "👉 GEHE ZU BILDSCHIRM 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Aufnehmen",
-    closeCamera: "✕",
-    noPhotoYet: "Noch kein Bild ausgewählt",
-    selfieLabel: "Camino-Selfie",
-    lblColor: "Farbe",
-    lblDesign: "Design",
-    opt1: "Stempel 1", opt2: "Stempel 2", opt3: "Stempel 3", opt4: "Stempel 4",
-    lblPickup: "Abholung",
-    pickupNow: "⚡ Sofort",
-    pickupTomorrow: "📅 Morgen abholen",
-    privacy: "Ich stimme der Verarbeitung meines Fotos zur Stempelerstellung zu (Datenschutz).",
-    sendOrder: "Bestellung senden",
-    errNeedPhotoAndPrivacy: "Bitte Foto/Selfie wählen und Datenschutz bestätigen.",
-    errCamera: "Kamera nicht verfügbar. Bitte Upload photo nutzen.",
-    errSend: "Senden fehlgeschlagen. Bitte erneut versuchen.",
-    sending: "Bild wird gesendet… Datenschutz beim Senden automatisch deaktiviert.",
-    sentOk: "Buen Camino! Bestellung gesendet. Gehe zu Bildschirm 2."
-  },
-  fr: {
-    title: "Sello Queue · Commande avec photo",
-    subtitle: "Téléverse une photo ou prends un selfie pour ton tampon.",
-    goToScreen2: "👉 DIRIGE-TOI VERS L'ÉCRAN 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Capturer",
-    closeCamera: "✕",
-    noPhotoYet: "Aucune image sélectionnée",
-    selfieLabel: "Selfie du Chemin",
-    lblColor: "Couleur",
-    lblDesign: "Design",
-    opt1: "Tampon 1", opt2: "Tampon 2", opt3: "Tampon 3", opt4: "Tampon 4",
-    lblPickup: "Retrait",
-    pickupNow: "⚡ Maintenant",
-    pickupTomorrow: "📅 Retrait demain",
-    privacy: "J'accepte le traitement de ma photo pour créer le tampon (Protection des données).",
-    sendOrder: "Envoyer la commande",
-    errNeedPhotoAndPrivacy: "Choisis une photo ou un selfie et accepte la protection des données.",
-    errCamera: "Caméra indisponible. Utilise Upload photo.",
-    errSend: "Échec de l'envoi. Réessaie.",
-    sending: "Envoi en cours… Consentement décoché pendant l'envoi.",
-    sentOk: "Buen Camino ! Commande envoyée. Dirige-toi vers l'écran 2."
-  },
-  pt: {
-    title: "Sello Queue · Pedido com foto",
-    subtitle: "Envie uma foto ou tire uma selfie e configure seu carimbo.",
-    goToScreen2: "👉 VÁ PARA A TELA 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Capturar",
-    closeCamera: "✕",
-    noPhotoYet: "Nenhuma imagem selecionada",
-    selfieLabel: "Selfie do Caminho",
-    lblColor: "Cor",
-    lblDesign: "Design",
-    opt1: "Carimbo 1", opt2: "Carimbo 2", opt3: "Carimbo 3", opt4: "Carimbo 4",
-    lblPickup: "Entrega",
-    pickupNow: "⚡ Agora mesmo",
-    pickupTomorrow: "📅 Retirar amanhã",
-    privacy: "Aceito o tratamento da minha foto para criar o carimbo (Proteção de dados).",
-    sendOrder: "Enviar pedido",
-    errNeedPhotoAndPrivacy: "Escolha uma foto ou selfie e aceite a proteção de dados.",
-    errCamera: "Não foi possível abrir a câmera. Use Upload photo.",
-    errSend: "Não foi possível enviar o pedido. Tente novamente.",
-    sending: "Enviando foto… Privacidade desmarcada durante o envio.",
-    sentOk: "Buen Camino! Pedido enviado. Vá para a Tela 2."
-  },
-  cn: {
-    title: "Sello Queue · 照片下单",
-    subtitle: "上传照片或自拍，并设置您的朝圣印章。",
-    goToScreen2: "👉 请前往屏幕 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ 拍照",
-    closeCamera: "✕",
-    noPhotoYet: "尚未选择图片",
-    selfieLabel: "朝圣自拍",
-    lblColor: "颜色",
-    lblDesign: "样式",
-    opt1: "印章 1", opt2: "印章 2", opt3: "印章 3", opt4: "印章 4",
-    lblPickup: "取件方式",
-    pickupNow: "⚡ 立即取件",
-    pickupTomorrow: "📅 明天取件",
-    privacy: "我同意处理我的照片以制作印章（数据保护）。",
-    sendOrder: "提交订单",
-    errNeedPhotoAndPrivacy: "请选择照片或自拍并同意数据保护。",
-    errCamera: "无法打开相机，请使用上传照片。",
-    errSend: "发送失败，请重试。",
-    sending: "正在发送照片… 发送时已自动取消隐私勾选。",
-    sentOk: "一路平安！订单已发送，请前往屏幕 2。"
-  },
-  ua: {
-    title: "Sello Queue · Замовлення з фото",
-    subtitle: "Завантажте фото або зробіть селфі та налаштуйте печатку.",
-    goToScreen2: "👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
-    choosePhoto: "📁 Upload photo",
-    takeSelfie: "📸 Take selfie",
-    snapSelfie: "✓ Зняти",
-    closeCamera: "✕",
-    noPhotoYet: "Фото не вибрано",
-    selfieLabel: "Селфі Шляху",
-    lblColor: "Колір",
-    lblDesign: "Дизайн",
-    opt1: "Печатка 1", opt2: "Печатка 2", opt3: "Печатка 3", opt4: "Печатка 4",
-    lblPickup: "Отримання",
-    pickupNow: "⚡ Зараз",
-    pickupTomorrow: "📅 Забрати завтра",
-    privacy: "Я погоджуюся на обробку мого фото для створення печатки (Захист даних).",
-    sendOrder: "Надіслати замовлення",
-    errNeedPhotoAndPrivacy: "Виберіть фото або селфі та погодьтеся із захистом даних.",
-    errCamera: "Не вдалося відкрити камеру. Скористайтеся завантаженням фото.",
-    errSend: "Не вдалося надіслати. Спробуйте ще раз.",
-    sending: "Надсилання фото… Позначку приватності знято під час відправлення.",
-    sentOk: "Buen Camino! Замовлення надіслано. Перейдіть на Екран 2."
-  }
-};
-
-const $ = id => document.getElementById(id);
-
-const state = {
-  lang: CONFIG.DEFAULT_LANG,
-  file: null,
-  sourceLabel: "",
-  photoDate: todayISO(),
-  color: CONFIG.DEFAULT_COLOR,
-  frameIndex: CONFIG.DEFAULT_FRAME_INDEX,
-  qty: 1,
-  price: 4,
-  pickup: "HOY",
-  privacy: false,
-  submitting: false,
-  stream: null
-};
-
-const frameCache = [];
-
-function todayISO(){
-  const d = new Date(), p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-function T(key){
-  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
-}
-
-function hexToRgb(h){
-  return {
-    r: parseInt(h.slice(1, 3), 16),
-    g: parseInt(h.slice(3, 5), 16),
-    b: parseInt(h.slice(5, 7), 16)
-  };
-}
-
-function loadImage(src){
-  return new Promise(resolve => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img.naturalWidth ? img : null);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
-
-function recolourFrame(img, colorHex){
-  const N = 480;
-  const c = document.createElement("canvas");
-  c.width = c.height = N;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, N, N);
-  const ink = hexToRgb(colorHex);
-  try{
-    const data = ctx.getImageData(0, 0, N, N);
-    const px = data.data;
-    for(let i = 0; i < px.length; i += 4){
-      const avg = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
-      if(avg < CONFIG.FRAME_THRESHOLD && px[i + 3] > 50){
-        px[i] = ink.r; px[i + 1] = ink.g; px[i + 2] = ink.b; px[i + 3] = 255;
-      } else {
-        px[i + 3] = 0;
-      }
-    }
-    ctx.putImageData(data, 0, 0);
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.beginPath();
-    ctx.arc(N / 2, N / 2, (N / 2) - 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
-    return { canvas: c, tainted: false };
-  }catch(e){
-    return { canvas: c, tainted: true };
-  }
-}
-
-async function preloadFrames(){
-  for(let i = 0; i < CONFIG.FRAMES.length; i++){
-    const url = CONFIG.FRAMES_BASE_URL + CONFIG.FRAMES[i].file;
-    const img = await loadImage(url);
-    frameCache[i] = img
-      ? { raw: img, ok: true, canvas: null, tainted: false }
-      : { raw: null, ok: false, canvas: null, tainted: false };
-    rebuildFrameColor(i);
-  }
-  renderDesignCards();
-}
-
-function rebuildFrameColor(i){
-  const entry = frameCache[i];
-  if(!entry || !entry.ok || !entry.raw) return;
-  const recoloured = recolourFrame(entry.raw, state.color);
-  entry.canvas = recoloured.canvas;
-  entry.tainted = recoloured.tainted;
-}
-
-function renderDesignCards(){
-  const grid = $("designGrid");
-  grid.innerHTML = "";
-  CONFIG.FRAMES.forEach((frame, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "design-btn" + (idx === state.frameIndex ? " sel" : "");
-    const canvas = document.createElement("canvas");
-    canvas.width = 240;
-    canvas.height = 240;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, 240, 240);
-
-    const entry = frameCache[idx];
-    if(entry && entry.ok && entry.canvas){
-      if(entry.tainted){
-        ctx.save();
-        ctx.globalCompositeOperation = "multiply";
-        ctx.drawImage(entry.canvas, 0, 0, 240, 240);
-        ctx.restore();
-      } else {
-        ctx.drawImage(entry.canvas, 0, 0, 240, 240);
-      }
-    } else {
-      ctx.strokeStyle = state.color;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(120, 120, 100, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    const label = document.createElement("span");
-    label.textContent = T(frame.key);
-    btn.appendChild(canvas);
-    btn.appendChild(label);
-    btn.addEventListener("click", () => {
-      state.frameIndex = idx;
-      renderDesignCards();
+          document.getElementById('miniatura').src = fotoComprimida;
+          document.getElementById('miniatura').style.display = 'inline-block';
+          
+          fetch(URL_MAKE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sesion: idSesion, imagen: fotoComprimida })
+          })
+          .then(respuesta => {
+            document.getElementById('mensaje').innerText = t.ok;
+            document.getElementById('mensaje').style.color = "#2f9e6b";
+          })
+          .catch(error => {
+            document.getElementById('mensaje').innerText = t.err;
+            document.getElementById('mensaje').style.color = "#d0534a";
+            // Si hay error, volvemos a mostrar el botón por si quieren reintentar
+            document.getElementById('btnElegir').classList.remove('oculto');
+          });
+        };
+        img.src = e.target.result;
+      };
+      lector.readAsDataURL(archivo);
     });
-    grid.appendChild(btn);
-  });
-}
+  </script>
 
-function setPrivacy(val){
-  state.privacy = !!val;
-  $("privacyBtn").classList.toggle("accepted", state.privacy);
-  $("privacyBtn").setAttribute("aria-pressed", state.privacy ? "true" : "false");
-  $("privacyMark").textContent = state.privacy ? "✓" : "";
-  updateSubmitState();
-}
-
-function updateSubmitState(){
-  $("btnSubmit").disabled = !state.file || !state.privacy || state.submitting;
-}
-
-function showStatus(type, msg){
-  const el = $("statusMsg");
-  el.className = `status-msg show ${type}`;
-  el.textContent = msg;
-}
-
-function hideStatus(){
-  const el = $("statusMsg");
-  el.className = "status-msg";
-  el.textContent = "";
-}
-
-function setLang(lang){
-  state.lang = lang;
-  document.documentElement.lang = lang;
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.lang === lang);
-  });
-  document.querySelectorAll("[data-t]").forEach(el => {
-    el.textContent = T(el.getAttribute("data-t"));
-  });
-  if(state.file){
-    $("fileMeta").textContent = `${state.sourceLabel} (${state.photoDate})`;
-  }
-  renderDesignCards();
-}
-
-function stopCamera(){
-  if(state.stream){
-    state.stream.getTracks().forEach(t => t.stop());
-    state.stream = null;
-  }
-  $("selfieVideo").srcObject = null;
-  $("cameraBox").classList.remove("show");
-}
-
-function applySelectedPhoto(file, label, dateIso, dataUrl){
-  state.file = file;
-  state.sourceLabel = label;
-  state.photoDate = dateIso || todayISO();
-  $("previewImg").src = dataUrl;
-  $("previewWrap").classList.add("show");
-  $("fileMeta").textContent = `${state.sourceLabel} (${state.photoDate})`;
-  hideStatus();
-  updateSubmitState();
-}
-
-document.querySelectorAll(".lang-btn").forEach(btn => {
-  btn.addEventListener("click", () => setLang(btn.dataset.lang));
-});
-
-$("btnPickPhoto").addEventListener("click", () => {
-  stopCamera();
-  $("photoInput").click();
-});
-
-$("photoInput").addEventListener("change", e => {
-  const file = e.target.files && e.target.files[0];
-  if(!file) return;
-  const dateIso = file.lastModified
-    ? new Date(file.lastModified).toISOString().slice(0, 10)
-    : todayISO();
-  const reader = new FileReader();
-  reader.onload = ev => {
-    applySelectedPhoto(file, file.name, dateIso, ev.target.result);
-  };
-  reader.readAsDataURL(file);
-});
-
-$("btnTakeSelfie").addEventListener("click", async () => {
-  hideStatus();
-  stopCamera();
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1024 }, height: { ideal: 1024 } },
-      audio: false
-    });
-    state.stream = stream;
-    $("selfieVideo").srcObject = stream;
-    $("cameraBox").classList.add("show");
-    await $("selfieVideo").play().catch(() => {});
-  }catch(err){
-    showStatus("err", T("errCamera"));
-  }
-});
-
-$("btnCloseCamera").addEventListener("click", stopCamera);
-
-$("btnSnapSelfie").addEventListener("click", () => {
-  const video = $("selfieVideo");
-  const size = 1024;
-  const vw = video.videoWidth || size;
-  const vh = video.videoHeight || size;
-  const side = Math.min(vw, vh);
-  const sx = (vw - side) / 2;
-  const sy = (vh - side) / 2;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  ctx.translate(size, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
-  stopCamera();
-
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-  canvas.toBlob(blob => {
-    if(!blob) return;
-    const file = new File([blob], "selfie_camino.jpg", { type: "image/jpeg" });
-    applySelectedPhoto(file, T("selfieLabel"), todayISO(), dataUrl);
-  }, "image/jpeg", 0.92);
-});
-
-document.querySelectorAll(".color-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.color = btn.dataset.color;
-    document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
-    for(let i = 0; i < frameCache.length; i++) rebuildFrameColor(i);
-    renderDesignCards();
-  });
-});
-
-document.querySelectorAll(".pickup-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.pickup = btn.dataset.pickup;
-    document.querySelectorAll(".pickup-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
-  });
-});
-
-$("privacyBtn").addEventListener("click", () => {
-  if(state.submitting) return;
-  setPrivacy(!state.privacy);
-  hideStatus();
-});
-
-$("btnSubmit").addEventListener("click", async () => {
-  if(!state.file || !state.privacy || state.submitting){
-    showStatus("err", T("errNeedPhotoAndPrivacy"));
-    return;
-  }
-
-  state.submitting = true;
-  setPrivacy(false);
-  showStatus("ok", T("sending"));
-
-  const frameObj = CONFIG.FRAMES[state.frameIndex] || CONFIG.FRAMES[0];
-  const colorClean = state.color.replace("#", "");
-  const baseName = frameObj.file.replace(/\.[^.]+$/, "");
-  const fileName = `QUEUE_${state.pickup}_${baseName}_${colorClean}_x${state.qty}.jpg`;
-
-  const fd = new FormData();
-  fd.append("canal", "QUEUE");
-  fd.append("recogida", state.pickup);
-  fd.append("cantidad", String(state.qty));
-  fd.append("precio", String(state.price));
-  fd.append("nombre", fileName);
-  fd.append("archivo_nombre", fileName);
-  fd.append("estilo", frameObj.file);
-  fd.append("color", colorClean);
-  fd.append("idioma", state.lang);
-  fd.append("fecha", state.photoDate);
-  fd.append("privacidad", "true");
-  fd.append("foto", state.file, fileName);
-
-  try{
-    const res = await fetch(CONFIG.QUEUE_WEBHOOK_URL, {
-      method: "POST",
-      body: fd
-    });
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    showStatus("ok", T("sentOk"));
-  }catch(err){
-    showStatus("err", T("errSend"));
-  }finally{
-    state.submitting = false;
-    updateSubmitState();
-  }
-});
-
-setLang(CONFIG.DEFAULT_LANG);
-updateSubmitState();
-preloadFrames();
-</script>
 </body>
 </html>
