@@ -168,28 +168,6 @@ h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:cen
   100% { transform: translateX(0); }
 }
 
-@keyframes nextScreenBannerPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(216,178,95,.35); }
-  50% { transform: scale(1.02); box-shadow: 0 0 36px rgba(216,178,95,.65); }
-}
-
-.next-screen-banner{
-  width: 100%;
-  max-width: 560px;
-  background: linear-gradient(135deg, rgba(216,178,95,.26), rgba(47,158,107,.28));
-  border: 2.5px solid var(--gold);
-  border-radius: 18px;
-  padding: 14px 18px;
-  text-align: center;
-  color: #fff;
-  font-size: clamp(1.15rem, 3.2vw, 1.65rem);
-  font-weight: 900;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  margin: 8px 0;
-  animation: nextScreenBannerPulse 2.2s infinite ease-in-out;
-}
-
 .section-row {
   display: flex; align-items: center; justify-content: flex-start;
   width: 100%; max-width: 540px; gap: 10px; margin-top: 3px;
@@ -286,13 +264,13 @@ input[type="range"] { flex: 1; max-width: 180px; }
 .done-ico{font-size:4rem}
 .summary-ticket{
   background:var(--card);border:2px solid var(--gold);border-radius:18px;
-  padding:18px 24px;max-width:480px;width:92%;text-align:center;margin:8px 0;
+  padding:18px 24px;max-width:460px;width:92%;text-align:center;margin:8px 0;
 }
 </style>
 </head>
 <body>
 
-<div id="buildTag">KIOSK v6.1</div>
+<div id="buildTag">KIOSK v6.2</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -478,13 +456,12 @@ input[type="range"] { flex: 1; max-width: 180px; }
   </div>
 </section>
 
-<!-- SCREEN 3 : DONE (VISIBLE SOLO TRAS ENVIAR / IMPRIMIR) -->
+<!-- SCREEN 3 : DONE -->
 <section id="s3" class="screen">
   <div class="fall" id="fall3"></div>
   <div class="stage0">
     <div class="done-ico">🐚</div>
     <h1 data-t="doneTitle">¡Buen Camino!</h1>
-    <div class="next-screen-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
     <div class="summary-ticket">
       <div id="doneSummaryText" style="font-size:1.05rem;font-weight:700;"></div>
       <div id="doneSummaryPickup" style="font-size:0.9rem;color:var(--txt-dim);margin-top:4px;"></div>
@@ -514,10 +491,10 @@ const CONFIG = {
   DOWNLOAD_ON_PRINT: false,
   INK_COLOR  : "#8a2222",
   FRAMES: [
-    { file:"marco1.jpg", key:"opt1", photoRadius: 170, photoOffsetY: -6 },
-    { file:"marco2.jpg", key:"opt2", photoRadius: 170, photoOffsetY: -6 },
-    { file:"marco3.jpg", key:"opt3", photoRadius: 152, photoOffsetY: -4 },
-    { file:"marco4.jpg", key:"opt4", photoRadius: 170, photoOffsetY: -6 }
+    { file:"marco1.jpg", key:"opt1" },
+    { file:"marco2.jpg", key:"opt2" },
+    { file:"marco3.jpg", key:"opt3" },
+    { file:"marco4.jpg", key:"opt4" }
   ],
   DEFAULT_FRAME_INDEX: 0,
   PHOTO_RADIUS     : 170,
@@ -532,7 +509,7 @@ const CONFIG = {
   SELFIE_COUNTDOWN : 10,
   EDIT_COUNTDOWN   : 60,
   MODAL_TIMEOUT    : 25,
-  DONE_TIMEOUT     : 12,
+  DONE_TIMEOUT     : 10,
   IDLE_TIMEOUT     : 90,
   AI_TIMEOUT       : 30,
   AI_MAX_ATTEMPTS  : 3,
@@ -553,7 +530,7 @@ const I18N = {
    optMemTitle:"Escanear QR",optMemDesc:"Sube la foto escaneando el código con tu móvil.",
    step1cam:"Paso 1 · Cámara",lookCamera:"Mira a la cámara",shootNow:"Hacer la foto ahora",back:"Volver",cancel:"Cancelar",retry:"Reintentar",
    step1mem:"Paso 1 · Escanea el QR",qrBoxTitle:"📱 Sube la foto desde tu móvil",qrBoxSub:"Escanea este código con tu cámara y elige la foto.",qrWaiting:"Esperando foto...",
-   step2:"Paso 2 · Tu sello",goToScreen2:"👉 DIRÍGETE A LA PANTALLA 2",
+   step2:"Paso 2 · Tu sello",
    thresholdLabel:"Detalle:",print:"Imprimir sello",startAgain:"Empezar de nuevo",
    aiLoading:"Creando tu sello…",aiRetrying:"Reintentando…",
    aiErrTitle:"No hemos podido crear el dibujo",aiErrMsg:"El servicio no responde. Inténtalo de nuevo.",
@@ -569,7 +546,7 @@ const I18N = {
    optMemTitle:"Scan QR",optMemDesc:"Upload photo by scanning code with mobile.",
    step1cam:"Step 1 · Camera",lookCamera:"Look at the camera",shootNow:"Take photo now",back:"Back",cancel:"Cancel",retry:"Retry",
    step1mem:"Step 1 · Scan QR",qrBoxTitle:"📱 Upload photo from mobile",qrBoxSub:"Scan code and choose photo.",qrWaiting:"Waiting for photo...",
-   step2:"Step 2 · Your stamp",goToScreen2:"👉 GO TO SCREEN 2",
+   step2:"Step 2 · Your stamp",
    thresholdLabel:"Details:",print:"Print stamp",startAgain:"Start again",
    aiLoading:"Creating your stamp…",aiRetrying:"Retrying…",
    aiErrTitle:"We could not create the drawing",aiErrMsg:"Service not responding.",
@@ -585,7 +562,7 @@ const I18N = {
    optMemTitle:"QR scannen",optMemDesc:"Foto mit dem Handy hochladen.",
    step1cam:"Schritt 1 · Kamera",lookCamera:"Schau in die Kamera",shootNow:"Foto machen",back:"Zurück",cancel:"Abbrechen",retry:"Erneut",
    step1mem:"Schritt 1 · QR scannen",qrBoxTitle:"📱 Foto vom Handy hochladen",qrBoxSub:"Code scannen und Foto wählen.",qrWaiting:"Warten auf Foto...",
-   step2:"Schritt 2 · Dein Stempel",goToScreen2:"👉 GEHE ZU BILDSCHIRM 2",
+   step2:"Schritt 2 · Dein Stempel",
    thresholdLabel:"Details:",print:"Drucken",startAgain:"Neu starten",
    aiLoading:"Erstelle Stempel…",aiRetrying:"Neuer Versuch…",
    aiErrTitle:"Fehler",aiErrMsg:"Dienst antwortet nicht.",
@@ -601,7 +578,7 @@ const I18N = {
    optMemTitle:"Scanner QR",optMemDesc:"Téléchargez la photo via mobile.",
    step1cam:"Étape 1 · Caméra",lookCamera:"Regardez l'objectif",shootNow:"Prendre la photo",back:"Retour",cancel:"Annuler",retry:"Réessayer",
    step1mem:"Étape 1 · Scanner QR",qrBoxTitle:"📱 Télécharger depuis le mobile",qrBoxSub:"Scannez le code et choisissez la photo.",qrWaiting:"En attente de la photo...",
-   step2:"Étape 2 · Votre tampon",goToScreen2:"👉 DIRIGE-TOI VERS L'ÉCRAN 2",
+   step2:"Étape 2 · Votre tampon",
    thresholdLabel:"Détails :",print:"Imprimer",startAgain:"Recommencer",
    aiLoading:"Création du tampon…",aiRetrying:"Nouvel essai…",
    aiErrTitle:"Erreur",aiErrMsg:"Pas de réponse.",
@@ -617,7 +594,7 @@ const I18N = {
    optMemTitle:"Escanear QR",optMemDesc:"Envie a foto pelo celular.",
    step1cam:"Passo 1 · Câmera",lookCamera:"Olhe para a câmera",shootNow:"Tirar foto",back:"Voltar",cancel:"Cancelar",retry:"Tentar",
    step1mem:"Passo 1 · Escanear QR",qrBoxTitle:"📱 Enviar pelo celular",qrBoxSub:"Escaneie o código e escolha a foto.",qrWaiting:"Aguardando foto...",
-   step2:"Passo 2 · Seu carimbo",goToScreen2:"👉 VÁ PARA A TELA 2",
+   step2:"Passo 2 · Seu carimbo",
    thresholdLabel:"Detalhe:",print:"Imprimir",startAgain:"Recomeçar",
    aiLoading:"Criando o carimbo…",aiRetrying:"Tentando…",
    aiErrTitle:"Erro",aiErrMsg:"Sem resposta.",
@@ -633,7 +610,7 @@ const I18N = {
    optMemTitle:"扫描二维码",optMemDesc:"用手机上传",
    step1cam:"第一步 · 相机",lookCamera:"看镜头",shootNow:"拍照",back:"返回",cancel:"取消",retry:"重试",
    step1mem:"第一步 · 扫描二维码",qrBoxTitle:"📱 从手机上传",qrBoxSub:"扫描二维码并选择照片。",qrWaiting:"等待照片...",
-   step2:"第二步 · 印章",goToScreen2:"👉 请前往屏幕 2",
+   step2:"第二步 · 印章",
    thresholdLabel:"细节:",print:"打印",startAgain:"重来",
    aiLoading:"制作印章中…",aiRetrying:"重试…",
    aiErrTitle:"错误",aiErrMsg:"无响应",
@@ -649,7 +626,7 @@ const I18N = {
    optMemTitle:"Сканувати QR",optMemDesc:"Завантажити з мобільного.",
    step1cam:"Крок 1 · Камера",lookCamera:"Дивіться в камеру",shootNow:"Зробити фото",back:"Назад",cancel:"Скасувати",retry:"Повторити",
    step1mem:"Крок 1 · Сканувати QR",qrBoxTitle:"📱 Завантажити з мобільного",qrBoxSub:"Скануйте код та оберіть фото.",qrWaiting:"Очікування фото...",
-   step2:"Крок 2 · Печатка",goToScreen2:"👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
+   step2:"Крок 2 · Печатка",
    thresholdLabel:"Деталі:",print:"Друкувати",startAgain:"Знову",
    aiLoading:"Створення печатки…",aiRetrying:"Повтор…",
    aiErrTitle:"Помилка",aiErrMsg:"Немає відповіді.",
@@ -787,14 +764,6 @@ function applyColor(hex) {
   if (S.screen === 's2') { updateCards(); drawPreview(); }
 }
 
-function getFramePhotoSpec(frameIndex){
-  const f = CONFIG.FRAMES[frameIndex] || {};
-  return {
-    radius: f.photoRadius != null ? f.photoRadius : CONFIG.PHOTO_RADIUS,
-    offsetY: f.photoOffsetY != null ? f.photoOffsetY : CONFIG.PHOTO_OFFSET_Y
-  };
-}
-
 function renderStamp(ctx, size, opts){
   const o = Object.assign({photo:null, frame:S.frame, date:S.date, background:true, drawPhoto:true}, opts||{});
   const k = size/600, cx = size/2, cy = size/2;
@@ -807,25 +776,24 @@ function renderStamp(ctx, size, opts){
     ctx.fill();
     ctx.restore();
   }
-  if(o.drawPhoto && o.photo) drawPhotoInk(ctx, size, o.photo, o.frame);
+  if(o.drawPhoto && o.photo) drawPhotoInk(ctx, size, o.photo);
   const F = FRAME_CACHE[o.frame];
   if(F && F.ok && F.canvas){
     if(F.tainted){ ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.drawImage(F.canvas,0,0,size,size); ctx.restore(); }
     else ctx.drawImage(F.canvas,0,0,size,size);
-  } else { drawVectorBorder(ctx,size,o.frame); }
+  } else { drawVectorBorder(ctx,size); }
   ctx.fillStyle = S.color;
   curvedText(ctx, S.location, cx, cy, CONFIG.RADIUS_TOP*k, -Math.PI/2, CONFIG.FONT_TOP*k, false);
   curvedText(ctx, isoToPretty(o.date), cx, cy, CONFIG.RADIUS_DATE*k, Math.PI/2, CONFIG.FONT_DATE*k, true);
 }
-function drawPhotoInk(ctx, size, img, frameIndex){
-  const spec = getFramePhotoSpec(frameIndex);
-  const k = size/600, cx=size/2, cy=size/2, R = spec.radius*k, oy = spec.offsetY*k;
+function drawPhotoInk(ctx, size, img){
+  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.PHOTO_RADIUS*k;
   const t = document.createElement('canvas'); t.width=t.height=size;
   const c = t.getContext('2d',{willReadFrequently:true});
-  c.save(); c.beginPath(); c.arc(cx, cy + oy, R, 0, Math.PI*2); c.clip();
+  c.save(); c.beginPath(); c.arc(cx, cy + CONFIG.PHOTO_OFFSET_Y*k, R, 0, Math.PI*2); c.clip();
   const box = 2*R*CONFIG.PHOTO_SCALE, iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height;
   const sc = Math.max(box/iw, box/ih), dw = iw*sc, dh = ih*sc;
-  c.drawImage(img, cx-dw/2, cy + oy - dh/2, dw, dh);
+  c.drawImage(img, cx-dw/2, cy + CONFIG.PHOTO_OFFSET_Y*k - dh/2, dw, dh);
   c.restore();
   try{
     const d = c.getImageData(0,0,size,size), px=d.data, ink=hexToRgb(S.color);
@@ -838,11 +806,10 @@ function drawPhotoInk(ctx, size, img, frameIndex){
     ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.drawImage(t,0,0); ctx.restore();
   }
 }
-function drawVectorBorder(ctx,size,frameIndex){
-  const spec = getFramePhotoSpec(frameIndex);
+function drawVectorBorder(ctx,size){
   const k=size/600, cx=size/2, cy=size/2;
   ctx.save(); ctx.strokeStyle=S.color; ctx.fillStyle=S.color;
-  [[282,6],[274,2],[spec.radius+2,4]].forEach(function(p){
+  [[282,6],[274,2],[CONFIG.PHOTO_RADIUS+2,4]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
   });
   ctx.restore();
@@ -912,10 +879,9 @@ const video=$('liveVideo');
 function layoutVideo(){
   const stage=$('stage1'); if(!stage) return;
   const w=stage.clientWidth||0; if(!w) return;
-  const spec = getFramePhotoSpec(S.frame);
-  const d = w * (2*spec.radius*CONFIG.PHOTO_SCALE)/600;
+  const d = w * (2*CONFIG.PHOTO_RADIUS*CONFIG.PHOTO_SCALE)/600;
   video.style.width=d+'px'; video.style.height=d+'px';
-  video.style.marginTop = (spec.offsetY*(w/600))+'px';
+  video.style.marginTop = (CONFIG.PHOTO_OFFSET_Y*(w/600))+'px';
 }
 function drawOverlay(){
   const c=$('frameOverlay'), x=c.getContext('2d');
