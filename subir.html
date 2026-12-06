@@ -124,34 +124,64 @@ function applyLang(l){
   $("btnPick").textContent = t.pick;
 }
 
+function shrinkImageToDataUrl(file, maxSize = 1280, quality = 0.85){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Read failed"));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => resolve(ev.target.result);
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if(w > maxSize || h > maxSize){
+          if(w >= h){
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          }else{
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 $("btnPick").addEventListener("click", () => $("fileInput").click());
 
-$("fileInput").addEventListener("change", e => {
+$("fileInput").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0];
   if(!file) return;
-  const reader = new FileReader();
-  reader.onload = async ev => {
-    const dataUrl = ev.target.result;
+
+  $("btnPick").disabled = true;
+  setStatus("ok", TEXTS[lang].sending);
+
+  try{
+    const dataUrl = await shrinkImageToDataUrl(file);
     $("preview").src = dataUrl;
     $("preview").classList.add("show");
-    $("btnPick").disabled = true;
-    setStatus("ok", TEXTS[lang].sending);
 
-    try{
-      const res = await fetch(QR_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sesion: SESION, lang, image: dataUrl })
-      });
-      if(!res.ok) throw new Error("HTTP " + res.status);
-      setStatus("ok", TEXTS[lang].done);
-    }catch(err){
-      $("btnPick").disabled = false;
-      setStatus("err", TEXTS[lang].err);
-    }
-  };
-  reader.readAsDataURL(file);
+    const res = await fetch(QR_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sesion: SESION, lang, image: dataUrl })
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    setStatus("ok", TEXTS[lang].done);
+  }catch(err){
+    $("btnPick").disabled = false;
+    setStatus("err", `${TEXTS[lang].err} (${err.message || "Netzwerk"})`);
+  }
 });
 
 applyLang(lang);
