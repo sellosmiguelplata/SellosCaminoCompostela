@@ -25,7 +25,6 @@
     .card { background: #1d232d; border: 2px solid #2e3746; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s ease; }
     .card.selected { border-color: #f0b429; box-shadow: 0 0 0 2px rgba(240, 180, 41, 0.25); }
     .card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 50%; }
-    .meta { font-size: 13px; color: #cbd5e1; word-break: break-all; }
     .copies { display: flex; gap: 6px; justify-content: space-between; }
     .copies button { flex: 1; padding: 8px 0; border: 1px solid #435066; background: #262e3b; color: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .copies button.active { background: #f0b429; color: #14181f; border-color: #f0b429; }
@@ -292,8 +291,7 @@
         ).join("");
 
         card.innerHTML = `
-          <img src="${API_BASE}/borradores/${encodeURIComponent(it.image_file)}" alt="${it.stamp_id}" />
-          <div class="meta"><strong>${(it.source || "QR").toUpperCase()}</strong> · ${it.stamp_id}</div>
+          <img src="${API_BASE}/borradores/${encodeURIComponent(it.image_file)}" alt="" />
           <div class="copies">${copiesHtml}</div>
           <div class="row-actions">
             <button class="btn-select">${st.selected ? L("included") : L("select")}</button>
