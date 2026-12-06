@@ -168,6 +168,28 @@ h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:cen
   100% { transform: translateX(0); }
 }
 
+@keyframes screen2BannerPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(216,178,95,.35); }
+  50% { transform: scale(1.015); box-shadow: 0 0 34px rgba(216,178,95,.6); }
+}
+
+.screen2-banner{
+  width: 100%;
+  max-width: 560px;
+  background: linear-gradient(135deg, rgba(216,178,95,.24), rgba(138,34,34,.36));
+  border: 2.5px solid var(--gold);
+  border-radius: 16px;
+  padding: 11px 16px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(1.05rem, 2.8vw, 1.45rem);
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  margin: 4px 0 6px;
+  animation: screen2BannerPulse 2.2s infinite ease-in-out;
+}
+
 .section-row {
   display: flex; align-items: center; justify-content: flex-start;
   width: 100%; max-width: 540px; gap: 10px; margin-top: 3px;
@@ -180,16 +202,6 @@ h2.scr-title{font-size:clamp(1rem,3.4vw,1.35rem);margin:4px 0 2px;text-align:cen
 .color-pickers{display:flex;gap:8px;flex:1;}
 .color-btn{flex:1;height:34px;border:2px solid var(--line);border-radius:10px;cursor:pointer;transition:.2s;}
 .color-btn.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,178,95,.3);}
-
-.qty-pickers{display:flex;gap:6px;flex:1;}
-.qty-btn{
-  flex:1;background:var(--card);border:2px solid var(--line);color:var(--txt);
-  border-radius:10px;padding:5px 2px;cursor:pointer;text-align:center;transition:.18s;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-.qty-btn strong{font-size:0.95rem;line-height:1.1;}
-.qty-btn span{font-size:0.72rem;color:var(--gold);font-weight:700;}
-.qty-btn.sel{border-color:var(--gold);background:var(--card2);box-shadow:0 0 0 3px rgba(216,178,95,.25);}
 
 .pickup-pickers{display:flex;gap:8px;flex:1;}
 .pickup-btn{
@@ -276,12 +288,12 @@ input[type="range"] { flex: 1; max-width: 180px; }
   background:var(--card);border:2px solid var(--gold);border-radius:18px;
   padding:18px 24px;max-width:460px;width:92%;text-align:center;margin:8px 0;
 }
-.summary-ticket .price{font-size:2rem;font-weight:900;color:var(--gold);margin:4px 0;}
+.summary-ticket .title-line{font-size:1.15rem;font-weight:800;margin:4px 0;color:var(--gold);}
 </style>
 </head>
 <body>
 
-<div id="buildTag">KIOSK v5.9</div>
+<div id="buildTag">KIOSK v6.0</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -303,7 +315,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
   <div class="stage0">
     <h1 data-t="welcomeTitle">Sello del Peregrino</h1>
     <p class="sub" data-t="welcomeSub">Hazte una foto y llévate tu sello en la credencial.</p>
-    
+
     <div class="tutorial-box">
       <video id="promoVideo" autoplay muted playsinline></video>
     </div>
@@ -322,7 +334,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
   <div class="stage0" style="justify-content: center; gap: 20px;">
     <h1 data-t="choiceTitle">¿Cómo quieres poner tu foto?</h1>
     <p class="sub" data-t="choiceSub">Hazte un selfie ahora mismo o escanea el QR desde tu móvil.</p>
-    
+
     <div class="dual-container">
       <div class="dual-card" id="btnChooseCamera">
         <div class="dual-icon">📸</div>
@@ -389,12 +401,14 @@ input[type="range"] { flex: 1; max-width: 180px; }
   </div>
 </section>
 
-<!-- SCREEN 2 : COLOR + DESIGN FIRST -> STAMP + COPIES + PICKUP + PRIVACY -->
+<!-- SCREEN 2 : COLOR + DESIGN FIRST -> STAMP + PICKUP + PRIVACY -->
 <section id="s2" class="screen">
   <div class="topbar">
     <div class="brand" data-t="step2">Paso 2 · Tu sello</div>
     <button class="btn ghost sm" id="btnCancel2" data-t="cancel">Cancelar</button>
   </div>
+
+  <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
 
   <div class="ctlblock">
     <div id="aiError" class="panel" style="display:none">
@@ -439,17 +453,6 @@ input[type="range"] { flex: 1; max-width: 180px; }
 
   <div class="ctlblock">
     <div class="section-row">
-      <div class="side-label" data-t="lblChooseQty">👨‍👩‍👧‍👦 Copias:</div>
-      <div class="qty-pickers" id="qtyPickers">
-        <button class="qty-btn sel" data-qty="1" data-price="4"><strong>1x</strong><span>4 €</span></button>
-        <button class="qty-btn" data-qty="2" data-price="8"><strong>2x</strong><span>8 €</span></button>
-        <button class="qty-btn" data-qty="3" data-price="11"><strong>3x</strong><span>11 €</span></button>
-        <button class="qty-btn" data-qty="4" data-price="14"><strong>4x</strong><span>14 €</span></button>
-        <button class="qty-btn" data-qty="5" data-price="16"><strong>5x</strong><span>16 €</span></button>
-      </div>
-    </div>
-
-    <div class="section-row">
       <div class="side-label" data-t="lblPickup">🕒 Entrega:</div>
       <div class="pickup-pickers" id="pickupPickers">
         <button class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Ahora mismo</button>
@@ -471,7 +474,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
     <div class="print-container">
       <span class="pulse-arrow left">👉</span>
       <button class="btn ok big" id="btnPrint" disabled>
-        <span data-t="print">Imprimir sello</span> · <span id="btnPriceTag">4 €</span>
+        <span data-t="print">Imprimir sello</span>
       </button>
       <span class="pulse-arrow right">👈</span>
     </div>
@@ -485,9 +488,9 @@ input[type="range"] { flex: 1; max-width: 180px; }
     <div class="done-ico">🐚</div>
     <h1 data-t="doneTitle">¡Buen Camino!</h1>
     <div class="summary-ticket">
+      <div class="title-line" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
       <div id="doneSummaryText" style="font-size:1.05rem;font-weight:700;"></div>
-      <div class="price" id="doneSummaryPrice">4 €</div>
-      <div id="doneSummaryPickup" style="font-size:0.9rem;color:var(--txt-dim);"></div>
+      <div id="doneSummaryPickup" style="font-size:0.9rem;color:var(--txt-dim);margin-top:4px;"></div>
     </div>
     <p class="sub" data-t="doneSub">Pasa por el mostrador para abonar y recoger tu sello.</p>
     <button class="btn ghost" id="btnDoneNow" data-t="finish">Finalizar</button>
@@ -553,14 +556,15 @@ const I18N = {
    optMemTitle:"Escanear QR",optMemDesc:"Sube la foto escaneando el código con tu móvil.",
    step1cam:"Paso 1 · Cámara",lookCamera:"Mira a la cámara",shootNow:"Hacer la foto ahora",back:"Volver",cancel:"Cancelar",retry:"Reintentar",
    step1mem:"Paso 1 · Escanea el QR",qrBoxTitle:"📱 Sube la foto desde tu móvil",qrBoxSub:"Escanea este código con tu cámara y elige la foto.",qrWaiting:"Esperando foto...",
-   step2:"Paso 2 · Tu sello",thresholdLabel:"Detalle:",print:"Imprimir sello",startAgain:"Empezar de nuevo",
+   step2:"Paso 2 · Tu sello",goToScreen2:"👉 DIRÍGETE A LA PANTALLA 2",
+   thresholdLabel:"Detalle:",print:"Imprimir sello",startAgain:"Empezar de nuevo",
    aiLoading:"Creando tu sello…",aiRetrying:"Reintentando…",
    aiErrTitle:"No hemos podido crear el dibujo",aiErrMsg:"El servicio no responde. Inténtalo de nuevo.",
    tmTitle:"¿Imprimimos tu sello?",tmMsg:"Se ha acabado el tiempo de edición.",
    doneTitle:"¡Buen Camino!",doneSub:"Pasa por el mostrador para abonar y recoger tu sello.",finish:"Finalizar",
    opt1:"Sello 1",opt2:"Sello 2",opt3:"Sello 3",opt4:"Sello 4",
    lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Sello:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Ahora mismo", pickupTomorrow:"📅 Recoger mañana",
+   lblPickup:"🕒 Entrega:", pickupNow:"⚡ Ahora mismo", pickupTomorrow:"📅 Recoger mañana",
    privacyConsent:"Acepto el tratamiento de mi foto para crear el sello (Protección de datos)"},
   gb:{welcomeTitle:"Pilgrim Stamp",welcomeSub:"Take a selfie and get your stamp in your credential.",start:"Start",
    step1:"Step 1 · Photo",choiceTitle:"How would you like your photo?",choiceSub:"Take a selfie or scan the QR.",
@@ -568,14 +572,15 @@ const I18N = {
    optMemTitle:"Scan QR",optMemDesc:"Upload photo by scanning code with mobile.",
    step1cam:"Step 1 · Camera",lookCamera:"Look at the camera",shootNow:"Take photo now",back:"Back",cancel:"Cancel",retry:"Retry",
    step1mem:"Step 1 · Scan QR",qrBoxTitle:"📱 Upload photo from mobile",qrBoxSub:"Scan code and choose photo.",qrWaiting:"Waiting for photo...",
-   step2:"Step 2 · Your stamp",thresholdLabel:"Details:",print:"Print stamp",startAgain:"Start again",
+   step2:"Step 2 · Your stamp",goToScreen2:"👉 GO TO SCREEN 2",
+   thresholdLabel:"Details:",print:"Print stamp",startAgain:"Start again",
    aiLoading:"Creating your stamp…",aiRetrying:"Retrying…",
    aiErrTitle:"We could not create the drawing",aiErrMsg:"Service not responding.",
    tmTitle:"Shall we print?",tmMsg:"Time is over.",
    doneTitle:"Buen Camino!",doneSub:"Please pay and collect your stamp at the counter.",finish:"Finish",
    opt1:"Stamp 1",opt2:"Stamp 2",opt3:"Stamp 3",opt4:"Stamp 4",
    lblChooseColor:"👉 Color:", lblChooseStamp:"👉 Stamp:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copies:", lblPickup:"🕒 Pickup:", pickupNow:"⚡ Right now", pickupTomorrow:"📅 Pick up tomorrow",
+   lblPickup:"🕒 Pickup:", pickupNow:"⚡ Right now", pickupTomorrow:"📅 Pick up tomorrow",
    privacyConsent:"I agree to the processing of my photo to create the stamp (Data protection)"},
   de:{welcomeTitle:"Pilgerstempel",welcomeSub:"Mach ein Selfie oder scanne den QR-Code.",start:"Starten",
    step1:"Schritt 1 · Foto",choiceTitle:"Wie möchten Sie Ihr Foto hinzufügen?",choiceSub:"Machen Sie ein Selfie oder scannen Sie den QR-Code.",
@@ -583,14 +588,15 @@ const I18N = {
    optMemTitle:"QR scannen",optMemDesc:"Foto mit dem Handy hochladen.",
    step1cam:"Schritt 1 · Kamera",lookCamera:"Schau in die Kamera",shootNow:"Foto machen",back:"Zurück",cancel:"Abbrechen",retry:"Erneut",
    step1mem:"Schritt 1 · QR scannen",qrBoxTitle:"📱 Foto vom Handy hochladen",qrBoxSub:"Code scannen und Foto wählen.",qrWaiting:"Warten auf Foto...",
-   step2:"Schritt 2 · Dein Stempel",thresholdLabel:"Details:",print:"Drucken",startAgain:"Neu starten",
+   step2:"Schritt 2 · Dein Stempel",goToScreen2:"👉 GEHE ZU BILDSCHIRM 2",
+   thresholdLabel:"Details:",print:"Drucken",startAgain:"Neu starten",
    aiLoading:"Erstelle Stempel…",aiRetrying:"Neuer Versuch…",
    aiErrTitle:"Fehler",aiErrMsg:"Dienst antwortet nicht.",
    tmTitle:"Drucken?",tmMsg:"Zeit abgelaufen.",
    doneTitle:"Buen Camino!",doneSub:"Bitte am Tresen bezahlen und abholen.",finish:"Beenden",
    opt1:"Stempel 1",opt2:"Stempel 2",opt3:"Stempel 3",opt4:"Stempel 4",
    lblChooseColor:"👉 Farbe:", lblChooseStamp:"👉 Stempel:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Anzahl:", lblPickup:"🕒 Abholung:", pickupNow:"⚡ Sofort", pickupTomorrow:"📅 Morgen abholen",
+   lblPickup:"🕒 Abholung:", pickupNow:"⚡ Sofort", pickupTomorrow:"📅 Morgen abholen",
    privacyConsent:"Ich stimme der Verarbeitung meines Fotos zur Stempelerstellung zu (Datenschutz)"},
   fr:{welcomeTitle:"Tampon du Pèlerin",welcomeSub:"Prends un selfie ou scanne le QR code.",start:"Commencer",
    step1:"Étape 1 · Photo",choiceTitle:"Comment ajouter votre photo ?",choiceSub:"Prenez un selfie ou scannez le QR code.",
@@ -598,14 +604,15 @@ const I18N = {
    optMemTitle:"Scanner QR",optMemDesc:"Téléchargez la photo via mobile.",
    step1cam:"Étape 1 · Caméra",lookCamera:"Regardez l'objectif",shootNow:"Prendre la photo",back:"Retour",cancel:"Annuler",retry:"Réessayer",
    step1mem:"Étape 1 · Scanner QR",qrBoxTitle:"📱 Télécharger depuis le mobile",qrBoxSub:"Scannez le code et choisissez la photo.",qrWaiting:"En attente de la photo...",
-   step2:"Étape 2 · Votre tampon",thresholdLabel:"Détails :",print:"Imprimer",startAgain:"Recommencer",
+   step2:"Étape 2 · Votre tampon",goToScreen2:"👉 DIRIGE-TOI VERS L'ÉCRAN 2",
+   thresholdLabel:"Détails :",print:"Imprimer",startAgain:"Recommencer",
    aiLoading:"Création du tampon…",aiRetrying:"Nouvel essai…",
    aiErrTitle:"Erreur",aiErrMsg:"Pas de réponse.",
    tmTitle:"On imprime ?",tmMsg:"Temps écoulé.",
    doneTitle:"Buen Camino !",doneSub:"Passez au comptoir pour régler et récupérer.",finish:"Terminer",
    opt1:"Tampon 1",opt2:"Tampon 2",opt3:"Tampon 3",opt4:"Tampon 4",
    lblChooseColor:"👉 Couleur :", lblChooseStamp:"👉 Tampon :",
-   lblChooseQty:"👨‍👩‍👧‍👦 Copies :", lblPickup:"🕒 Retrait :", pickupNow:"⚡ Maintenant", pickupTomorrow:"📅 Retrait demain",
+   lblPickup:"🕒 Retrait :", pickupNow:"⚡ Maintenant", pickupTomorrow:"📅 Retrait demain",
    privacyConsent:"J'accepte le traitement de ma photo pour créer le tampon (Protection des données)"},
   pt:{welcomeTitle:"Carimbo do Peregrino",welcomeSub:"Tire uma selfie ou escaneie o QR.",start:"Começar",
    step1:"Passo 1 · Foto",choiceTitle:"Como deseja colocar sua foto?",choiceSub:"Tire uma selfie ou escaneie o QR.",
@@ -613,14 +620,15 @@ const I18N = {
    optMemTitle:"Escanear QR",optMemDesc:"Envie a foto pelo celular.",
    step1cam:"Passo 1 · Câmera",lookCamera:"Olhe para a câmera",shootNow:"Tirar foto",back:"Voltar",cancel:"Cancelar",retry:"Tentar",
    step1mem:"Passo 1 · Escanear QR",qrBoxTitle:"📱 Enviar pelo celular",qrBoxSub:"Escaneie o código e escolha a foto.",qrWaiting:"Aguardando foto...",
-   step2:"Passo 2 · Seu carimbo",thresholdLabel:"Detalhe:",print:"Imprimir",startAgain:"Recomeçar",
+   step2:"Passo 2 · Seu carimbo",goToScreen2:"👉 VÁ PARA A TELA 2",
+   thresholdLabel:"Detalhe:",print:"Imprimir",startAgain:"Recomeçar",
    aiLoading:"Criando o carimbo…",aiRetrying:"Tentando…",
    aiErrTitle:"Erro",aiErrMsg:"Sem resposta.",
    tmTitle:"Imprimir?",tmMsg:"Tempo esgotado.",
    doneTitle:"Buen Camino!",doneSub:"Passe no balcão para pagar e retirar.",finish:"Finalizar",
    opt1:"Carimbo 1",opt2:"Carimbo 2",opt3:"Carimbo 3",opt4:"Carimbo 4",
    lblChooseColor:"👉 Cor:", lblChooseStamp:"👉 Carimbo:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Cópias:", lblPickup:"🕒 Entrega:", pickupNow:"⚡ Agora mesmo", pickupTomorrow:"📅 Retirar amanhã",
+   lblPickup:"🕒 Entrega:", pickupNow:"⚡ Agora mesmo", pickupTomorrow:"📅 Retirar amanhã",
    privacyConsent:"Aceito o tratamento da minha foto para criar o carimbo (Proteção de dados)"},
   cn:{welcomeTitle:"朝圣者印章",welcomeSub:"自拍或扫描二维码。",start:"开始",
    step1:"第一步 · 拍照",choiceTitle:"您想如何添加照片？",choiceSub:"自拍或扫描二维码。",
@@ -628,14 +636,15 @@ const I18N = {
    optMemTitle:"扫描二维码",optMemDesc:"用手机上传",
    step1cam:"第一步 · 相机",lookCamera:"看镜头",shootNow:"拍照",back:"返回",cancel:"取消",retry:"重试",
    step1mem:"第一步 · 扫描二维码",qrBoxTitle:"📱 从手机上传",qrBoxSub:"扫描二维码并选择照片。",qrWaiting:"等待照片...",
-   step2:"第二步 · 印章",thresholdLabel:"细节:",print:"打印",startAgain:"重来",
+   step2:"第二步 · 印章",goToScreen2:"👉 请前往屏幕 2",
+   thresholdLabel:"细节:",print:"打印",startAgain:"重来",
    aiLoading:"制作印章中…",aiRetrying:"重试…",
    aiErrTitle:"错误",aiErrMsg:"无响应",
    tmTitle:"打印？",tmMsg:"时间到",
    doneTitle:"一路平安!",doneSub:"请到柜台付款并领取印章。",finish:"完成",
    opt1:"印章 1",opt2:"印章 2",opt3:"印章 3",opt4:"印章 4",
    lblChooseColor:"👉 颜色:", lblChooseStamp:"👉 印章:",
-   lblChooseQty:"👨‍👩‍👧‍👦 数量:", lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取",
+   lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取",
    privacyConsent:"我同意处理我的照片以制作印章（数据保护）"},
   ua:{welcomeTitle:"Печатка паломника",welcomeSub:"Зробіть селфі або скануйте QR.",start:"Почати",
    step1:"Крок 1 · Фото",choiceTitle:"Як додати фото?",choiceSub:"Зробіть селфі або скануйте QR.",
@@ -643,14 +652,15 @@ const I18N = {
    optMemTitle:"Сканувати QR",optMemDesc:"Завантажити з мобільного.",
    step1cam:"Крок 1 · Камера",lookCamera:"Дивіться в камеру",shootNow:"Зробити фото",back:"Назад",cancel:"Скасувати",retry:"Повторити",
    step1mem:"Крок 1 · Сканувати QR",qrBoxTitle:"📱 Завантажити з мобільного",qrBoxSub:"Скануйте код та оберіть фото.",qrWaiting:"Очікування фото...",
-   step2:"Крок 2 · Печатка",thresholdLabel:"Деталі:",print:"Друкувати",startAgain:"Знову",
+   step2:"Крок 2 · Печатка",goToScreen2:"👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
+   thresholdLabel:"Деталі:",print:"Друкувати",startAgain:"Знову",
    aiLoading:"Створення печатки…",aiRetrying:"Повтор…",
    aiErrTitle:"Помилка",aiErrMsg:"Немає відповіді.",
    tmTitle:"Друкувати?",tmMsg:"Час вийшов.",
    doneTitle:"Buen Camino!",doneSub:"Підійдіть до стійки для оплати та отримання.",finish:"Завершити",
    opt1:"Печатка 1",opt2:"Печатка 2",opt3:"Печатка 3",opt4:"Печатка 4",
    lblChooseColor:"👉 Колір:", lblChooseStamp:"👉 Печатка:",
-   lblChooseQty:"👨‍👩‍👧‍👦 Копії:", lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра",
+   lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра",
    privacyConsent:"Я погоджуюся на обробку мого фото для створення печатки (Захист даних)"}
 };
 let LANG = CONFIG.DEFAULT_LANG;
@@ -753,6 +763,12 @@ function recolourFrame(img, colorHex){
       } else px[i+3]=0;
     }
     x.putImageData(d,0,0);
+    // Recorte circular limpio sin bordes residuales externos
+    x.globalCompositeOperation = 'destination-in';
+    x.beginPath();
+    x.arc(N/2, N/2, (N/2) - 4, 0, Math.PI*2);
+    x.fill();
+    x.globalCompositeOperation = 'source-over';
     return {canvas:c, tainted:false};
   }catch(e){ return {canvas:c, tainted:true}; }
 }
@@ -779,7 +795,14 @@ function renderStamp(ctx, size, opts){
   const o = Object.assign({photo:null, frame:S.frame, date:S.date, background:true, drawPhoto:true}, opts||{});
   const k = size/600, cx = size/2, cy = size/2;
   ctx.clearRect(0,0,size,size);
-  if(o.background){ ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,size,size); }
+  if(o.background){
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, (size/2) - 2*k, 0, Math.PI*2);
+    ctx.fillStyle="#ffffff";
+    ctx.fill();
+    ctx.restore();
+  }
   if(o.drawPhoto && o.photo) drawPhotoInk(ctx, size, o.photo);
   const F = FRAME_CACHE[o.frame];
   if(F && F.ok && F.canvas){
@@ -872,10 +895,8 @@ function resetSession(){
   applyColor(S.color);
   S.location = "";
   S.threshold = $('thresholdRange').value = CONFIG.LINE_THRESHOLD;
-  $('btnPriceTag').textContent = "4 €";
   setPrivacyAccepted(false);
   document.querySelectorAll('.color-btn').forEach((b, idx) => b.classList.toggle('sel', idx === 0));
-  document.querySelectorAll('.qty-btn').forEach(b => b.classList.toggle('sel', b.dataset.qty === "1"));
   document.querySelectorAll('.pickup-btn').forEach(b => b.classList.toggle('sel', b.dataset.pickup === "HOY"));
   if(FRAME_CACHE.length > 0) updateCards();
 }
@@ -928,7 +949,7 @@ async function requestAI(){
   if(!S.rawPhoto) return;
   S.aiAttempt++; S.aiImage=null; updatePrintButtonState(); $('aiError').style.display='none';
   drawPreview();
-  
+
   const aiBadge = $('aiBadge');
   const aiBadgeTxt = $('aiBadgeTxt');
   if(aiBadge && aiBadgeTxt) {
@@ -945,10 +966,10 @@ async function requestAI(){
     let u = JSON.parse(txt); u = (typeof u==='string') ? u : (u.url||u.image||u.data||'');
     const img = await loadImage(u);
     if(!img) throw new Error();
-    S.aiImage = img; 
-    updatePrintButtonState(); 
-    
-    if(aiBadge) aiBadge.style.display = 'none'; 
+    S.aiImage = img;
+    updatePrintButtonState();
+
+    if(aiBadge) aiBadge.style.display = 'none';
     drawPreview();
   }catch(err){
     if(S.aiAttempt < CONFIG.AI_MAX_ATTEMPTS && S.screen==='s2') requestAI();
@@ -987,15 +1008,6 @@ function drawPreview(){
 document.querySelectorAll('.color-btn').forEach(b => b.addEventListener('click', function(e){
   e.stopPropagation(); applyColor(this.getAttribute('data-color'));
   document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('sel'));
-  this.classList.add('sel');
-}));
-
-document.querySelectorAll('.qty-btn').forEach(b => b.addEventListener('click', function(e){
-  e.stopPropagation();
-  S.qty = parseInt(this.dataset.qty, 10);
-  S.price = parseInt(this.dataset.price, 10);
-  $('btnPriceTag').textContent = S.price + " €";
-  document.querySelectorAll('.qty-btn').forEach(btn => btn.classList.remove('sel'));
   this.classList.add('sel');
 }));
 
@@ -1064,8 +1076,7 @@ async function doPrint(){
   clearTimer('edit');
   closeModal();
 
-  $('doneSummaryText').textContent = `${S.qty}x ${T(CONFIG.FRAMES[S.frame].key)}`;
-  $('doneSummaryPrice').textContent = `${S.price} €`;
+  $('doneSummaryText').textContent = T(CONFIG.FRAMES[S.frame].key);
   $('doneSummaryPickup').textContent = S.pickup === "MANANA" ? T('pickupTomorrow') : T('pickupNow');
 
   await sendPrintToDrive();
@@ -1091,13 +1102,13 @@ let pollingInterval = null;
 const URL_APP_MOVIL = "https://stampmyface.com/subir.html";
 const WEBHOOK_CONSULTA = "https://hook.eu1.make.com/cefuk6tab3wwawyvmjg36rg92jh9pnbd";
 
-$('btnChooseMemory').addEventListener('click', function(){ 
+$('btnChooseMemory').addEventListener('click', function(){
   S.canal = "QUEUE";
-  go('s1b'); 
+  go('s1b');
   const sessionId = Math.random().toString(36).substring(2, 10);
   const langActual = LANG || 'es';
   const qrUrl = `${URL_APP_MOVIL}?sesion=${sessionId}&lang=${langActual}&t=${Date.now()}`;
-  
+
   $('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrUrl)}`;
   $('qrStatus').textContent = T('qrWaiting');
 
@@ -1110,7 +1121,7 @@ $('btnChooseMemory').addEventListener('click', function(){
         if (textData && textData.includes('data:image')) {
           clearInterval(pollingInterval);
           const base64Data = textData.substring(textData.indexOf('data:image'));
-          
+
           S.rawPhoto = base64Data;
           S.date = extractDateFromDataUrl(base64Data);
           S.aiAttempt = 0; S.editStarted = false;
