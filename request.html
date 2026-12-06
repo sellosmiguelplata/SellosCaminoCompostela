@@ -61,6 +61,20 @@ button{font-family:inherit}
   box-shadow:0 0 18px rgba(216,178,95,.32);transform:translateY(-1px);
 }
 
+.screen2-banner{
+  background:linear-gradient(135deg, rgba(216,178,95,.24), rgba(138,34,34,.36));
+  border:2.5px solid var(--gold);
+  border-radius:16px;
+  padding:14px 18px;
+  text-align:center;
+  color:#fff;
+  font-size:clamp(1.15rem, 3.8vw, 1.65rem);
+  font-weight:900;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  box-shadow:0 0 26px rgba(216,178,95,.35);
+}
+
 .card-box{
   background:var(--card);border:1px solid var(--line);border-radius:20px;
   padding:18px;display:flex;flex-direction:column;gap:14px;
@@ -127,18 +141,6 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
 .design-btn.sel{
   border-color:var(--gold);color:var(--gold);background:#202738;
   box-shadow:0 0 0 3px rgba(216,178,95,.25);
-}
-
-.qty-pickers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.qty-btn{
-  background:var(--card2);border:2px solid var(--line);color:var(--txt);
-  border-radius:12px;padding:8px 4px;cursor:pointer;text-align:center;transition:.18s;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-}
-.qty-btn strong{font-size:.95rem}
-.qty-btn span{font-size:.75rem;color:var(--gold);font-weight:700}
-.qty-btn.sel{
-  border-color:var(--gold);background:#202738;box-shadow:0 0 0 3px rgba(216,178,95,.25);
 }
 
 .pickup-pickers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -208,11 +210,13 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
     <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
   </div>
 
+  <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
+
   <div class="card-box">
     <div class="camino-head">
       <div class="camino-shell">🐚</div>
-      <h1 data-t="title">Sello Queue · Photo Order</h1>
-      <p class="sub" data-t="subtitle">Upload an image or take a selfie and configure your pilgrim stamp.</p>
+      <h1 data-t="title">Sello Queue · Pedido con Foto</h1>
+      <p class="sub" data-t="subtitle">Sube una imagen o hazte un selfie y configura tu sello del Camino.</p>
     </div>
 
     <div class="upload-zone">
@@ -225,7 +229,7 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
       <div class="camera-box" id="cameraBox">
         <video id="selfieVideo" autoplay playsinline muted></video>
         <div style="display:flex;gap:8px;width:100%">
-          <button type="button" class="btn ok" id="btnSnapSelfie" style="min-height:42px;font-size:.9rem" data-t="snapSelfie">✓ Capture</button>
+          <button type="button" class="btn ok" id="btnSnapSelfie" style="min-height:42px;font-size:.9rem" data-t="snapSelfie">✓ Capturar</button>
           <button type="button" class="btn ghost" id="btnCloseCamera" style="min-height:42px;font-size:.9rem" data-t="closeCamera">✕</button>
         </div>
       </div>
@@ -233,7 +237,7 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
       <div class="preview-wrap" id="previewWrap">
         <img id="previewImg" alt="Preview">
       </div>
-      <div class="file-meta" id="fileMeta" data-t="noPhotoYet">No image selected</div>
+      <div class="file-meta" id="fileMeta" data-t="noPhotoYet">Ninguna imagen seleccionada</div>
     </div>
 
     <div class="row-group">
@@ -247,36 +251,25 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
     </div>
 
     <div class="row-group">
-      <div class="row-label" data-t="lblDesign">Design</div>
+      <div class="row-label" data-t="lblDesign">Diseño</div>
       <div class="design-grid" id="designGrid"></div>
     </div>
 
     <div class="row-group">
-      <div class="row-label" data-t="lblQty">Copies</div>
-      <div class="qty-pickers" id="qtyPickers">
-        <button type="button" class="qty-btn sel" data-qty="1" data-price="4"><strong>1x</strong><span>4 €</span></button>
-        <button type="button" class="qty-btn" data-qty="2" data-price="8"><strong>2x</strong><span>8 €</span></button>
-        <button type="button" class="qty-btn" data-qty="3" data-price="11"><strong>3x</strong><span>11 €</span></button>
-        <button type="button" class="qty-btn" data-qty="4" data-price="14"><strong>4x</strong><span>14 €</span></button>
-        <button type="button" class="qty-btn" data-qty="5" data-price="16"><strong>5x</strong><span>16 €</span></button>
-      </div>
-    </div>
-
-    <div class="row-group">
-      <div class="row-label" data-t="lblPickup">Pickup</div>
+      <div class="row-label" data-t="lblPickup">Entrega</div>
       <div class="pickup-pickers" id="pickupPickers">
-        <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Right now</button>
-        <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow">📅 Pick up tomorrow</button>
+        <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Ahora mismo</button>
+        <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow">📅 Recoger mañana</button>
       </div>
     </div>
 
     <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false">
       <span class="privacy-check" id="privacyMark"></span>
-      <span class="privacy-text" data-t="privacy">I agree to the processing of my photo to create the stamp (Data protection).</span>
+      <span class="privacy-text" data-t="privacy">Acepto el tratamiento de mi imagen para crear el sello (Protección de datos).</span>
     </button>
 
     <button type="button" class="btn ok" id="btnSubmit" disabled>
-      <span data-t="sendOrder">Send order</span> · <span id="priceTag">4 €</span>
+      <span data-t="sendOrder">Enviar pedido</span>
     </button>
 
     <div class="status-msg" id="statusMsg"></div>
@@ -303,6 +296,7 @@ const I18N = {
   es: {
     title: "Sello Queue · Pedido con Foto",
     subtitle: "Sube una imagen o hazte un selfie y configura tu sello del Camino.",
+    goToScreen2: "👉 DIRÍGETE A LA PANTALLA 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Capturar",
@@ -312,7 +306,6 @@ const I18N = {
     lblColor: "Color",
     lblDesign: "Diseño",
     opt1: "Sello 1", opt2: "Sello 2", opt3: "Sello 3", opt4: "Sello 4",
-    lblQty: "Copias",
     lblPickup: "Entrega",
     pickupNow: "⚡ Ahora mismo",
     pickupTomorrow: "📅 Recoger mañana",
@@ -322,11 +315,12 @@ const I18N = {
     errCamera: "No se pudo abrir la cámara. Usa Upload photo.",
     errSend: "No se pudo enviar el pedido. Inténtalo de nuevo.",
     sending: "Enviando imagen… El aviso de privacidad se ha desactivado al iniciar el envío.",
-    sentOk: "¡Buen Camino! Pedido enviado correctamente."
+    sentOk: "¡Buen Camino! Pedido enviado correctamente. Dirígete a la Pantalla 2."
   },
   gb: {
     title: "Sello Queue · Photo Order",
     subtitle: "Upload an image or take a selfie and configure your pilgrim stamp.",
+    goToScreen2: "👉 GO TO SCREEN 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Capture",
@@ -336,7 +330,6 @@ const I18N = {
     lblColor: "Color",
     lblDesign: "Design",
     opt1: "Stamp 1", opt2: "Stamp 2", opt3: "Stamp 3", opt4: "Stamp 4",
-    lblQty: "Copies",
     lblPickup: "Pickup",
     pickupNow: "⚡ Right now",
     pickupTomorrow: "📅 Pick up tomorrow",
@@ -346,11 +339,12 @@ const I18N = {
     errCamera: "Could not open camera. Please use Upload photo.",
     errSend: "Could not send order. Please try again.",
     sending: "Sending photo… Data protection unchecked while order is on its way.",
-    sentOk: "Buen Camino! Order sent successfully."
+    sentOk: "Buen Camino! Order sent successfully. Go to Screen 2."
   },
   de: {
     title: "Sello Queue · Bestellung mit Foto",
     subtitle: "Lade ein Bild hoch oder mach ein Selfie und wähle deinen Stempel.",
+    goToScreen2: "👉 GEHE ZU BILDSCHIRM 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Aufnehmen",
@@ -360,7 +354,6 @@ const I18N = {
     lblColor: "Farbe",
     lblDesign: "Design",
     opt1: "Stempel 1", opt2: "Stempel 2", opt3: "Stempel 3", opt4: "Stempel 4",
-    lblQty: "Anzahl",
     lblPickup: "Abholung",
     pickupNow: "⚡ Sofort",
     pickupTomorrow: "📅 Morgen abholen",
@@ -370,11 +363,12 @@ const I18N = {
     errCamera: "Kamera nicht verfügbar. Bitte Upload photo nutzen.",
     errSend: "Senden fehlgeschlagen. Bitte erneut versuchen.",
     sending: "Bild wird gesendet… Datenschutz beim Senden automatisch deaktiviert.",
-    sentOk: "Buen Camino! Bestellung erfolgreich gesendet."
+    sentOk: "Buen Camino! Bestellung gesendet. Gehe zu Bildschirm 2."
   },
   fr: {
     title: "Sello Queue · Commande avec photo",
     subtitle: "Téléverse une photo ou prends un selfie pour ton tampon.",
+    goToScreen2: "👉 DIRIGE-TOI VERS L'ÉCRAN 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Capturer",
@@ -384,7 +378,6 @@ const I18N = {
     lblColor: "Couleur",
     lblDesign: "Design",
     opt1: "Tampon 1", opt2: "Tampon 2", opt3: "Tampon 3", opt4: "Tampon 4",
-    lblQty: "Copies",
     lblPickup: "Retrait",
     pickupNow: "⚡ Maintenant",
     pickupTomorrow: "📅 Retrait demain",
@@ -394,11 +387,12 @@ const I18N = {
     errCamera: "Caméra indisponible. Utilise Upload photo.",
     errSend: "Échec de l'envoi. Réessaie.",
     sending: "Envoi en cours… Consentement décoché pendant l'envoi.",
-    sentOk: "Buen Camino ! Commande envoyée."
+    sentOk: "Buen Camino ! Commande envoyée. Dirige-toi vers l'écran 2."
   },
   pt: {
     title: "Sello Queue · Pedido com foto",
     subtitle: "Envie uma foto ou tire uma selfie e configure seu carimbo.",
+    goToScreen2: "👉 VÁ PARA A TELA 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Capturar",
@@ -408,7 +402,6 @@ const I18N = {
     lblColor: "Cor",
     lblDesign: "Design",
     opt1: "Carimbo 1", opt2: "Carimbo 2", opt3: "Carimbo 3", opt4: "Carimbo 4",
-    lblQty: "Cópias",
     lblPickup: "Entrega",
     pickupNow: "⚡ Agora mesmo",
     pickupTomorrow: "📅 Retirar amanhã",
@@ -418,11 +411,12 @@ const I18N = {
     errCamera: "Não foi possível abrir a câmera. Use Upload photo.",
     errSend: "Não foi possível enviar o pedido. Tente novamente.",
     sending: "Enviando foto… Privacidade desmarcada durante o envio.",
-    sentOk: "Buen Camino! Pedido enviado com sucesso."
+    sentOk: "Buen Camino! Pedido enviado. Vá para a Tela 2."
   },
   cn: {
     title: "Sello Queue · 照片下单",
     subtitle: "上传照片或自拍，并设置您的朝圣印章。",
+    goToScreen2: "👉 请前往屏幕 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ 拍照",
@@ -432,7 +426,6 @@ const I18N = {
     lblColor: "颜色",
     lblDesign: "样式",
     opt1: "印章 1", opt2: "印章 2", opt3: "印章 3", opt4: "印章 4",
-    lblQty: "数量",
     lblPickup: "取件方式",
     pickupNow: "⚡ 立即取件",
     pickupTomorrow: "📅 明天取件",
@@ -442,11 +435,12 @@ const I18N = {
     errCamera: "无法打开相机，请使用上传照片。",
     errSend: "发送失败，请重试。",
     sending: "正在发送照片… 发送时已自动取消隐私勾选。",
-    sentOk: "一路平安！订单已成功发送。"
+    sentOk: "一路平安！订单已发送，请前往屏幕 2。"
   },
   ua: {
     title: "Sello Queue · Замовлення з фото",
     subtitle: "Завантажте фото або зробіть селфі та налаштуйте печатку.",
+    goToScreen2: "👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
     choosePhoto: "📁 Upload photo",
     takeSelfie: "📸 Take selfie",
     snapSelfie: "✓ Зняти",
@@ -456,7 +450,6 @@ const I18N = {
     lblColor: "Колір",
     lblDesign: "Дизайн",
     opt1: "Печатка 1", opt2: "Печатка 2", opt3: "Печатка 3", opt4: "Печатка 4",
-    lblQty: "Кількість",
     lblPickup: "Отримання",
     pickupNow: "⚡ Зараз",
     pickupTomorrow: "📅 Забрати завтра",
@@ -466,7 +459,7 @@ const I18N = {
     errCamera: "Не вдалося відкрити камеру. Скористайтеся завантаженням фото.",
     errSend: "Не вдалося надіслати. Спробуйте ще раз.",
     sending: "Надсилання фото… Позначку приватності знято під час відправлення.",
-    sentOk: "Buen Camino! Замовлення успішно надіслано."
+    sentOk: "Buen Camino! Замовлення надіслано. Перейдіть на Екран 2."
   }
 };
 
@@ -535,6 +528,11 @@ function recolourFrame(img, colorHex){
       }
     }
     ctx.putImageData(data, 0, 0);
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.beginPath();
+    ctx.arc(N / 2, N / 2, (N / 2) - 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
     return { canvas: c, tainted: false };
   }catch(e){
     return { canvas: c, tainted: true };
@@ -737,16 +735,6 @@ document.querySelectorAll(".color-btn").forEach(btn => {
     btn.classList.add("sel");
     for(let i = 0; i < frameCache.length; i++) rebuildFrameColor(i);
     renderDesignCards();
-  });
-});
-
-document.querySelectorAll(".qty-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.qty = parseInt(btn.dataset.qty, 10);
-    state.price = parseInt(btn.dataset.price, 10);
-    $("priceTag").textContent = `${state.price} €`;
-    document.querySelectorAll(".qty-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
   });
 });
 
