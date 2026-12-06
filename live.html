@@ -291,7 +291,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v6.3</div>
+<div id="buildTag">KIOSK v6.4</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -513,13 +513,13 @@ const CONFIG = {
   DOWNLOAD_ON_PRINT: false,
   INK_COLOR  : "#8a2222",
   FRAMES: [
-    { file:"marco1.jpg", key:"opt1" },
-    { file:"marco2.jpg", key:"opt2" },
-    { file:"marco3.jpg", key:"opt3" },
-    { file:"marco4.jpg", key:"opt4" }
+    { file:"marco1.jpg", key:"opt1", photoRadius:168, photoOffsetY:-6 },
+    { file:"marco2.jpg", key:"opt2", photoRadius:140, photoOffsetY:-4 },
+    { file:"marco3.jpg", key:"opt3", photoRadius:140, photoOffsetY:-4 },
+    { file:"marco4.jpg", key:"opt4", photoRadius:168, photoOffsetY:-6 }
   ],
   DEFAULT_FRAME_INDEX: 0,
-  PHOTO_RADIUS     : 170,
+  PHOTO_RADIUS     : 168,
   PHOTO_SCALE      : 1.00,
   PHOTO_OFFSET_Y   : -6,
   LINE_THRESHOLD   : 110,
@@ -669,6 +669,14 @@ const I18N = {
 let LANG = CONFIG.DEFAULT_LANG;
 const T = k => (I18N[LANG] && I18N[LANG][k]) || I18N.es[k] || k;
 
+function getFrameMetrics(frameIdx){
+  const f = CONFIG.FRAMES[frameIdx] || CONFIG.FRAMES[0] || {};
+  return {
+    radius: typeof f.photoRadius === 'number' ? f.photoRadius : CONFIG.PHOTO_RADIUS,
+    offsetY: typeof f.photoOffsetY === 'number' ? f.photoOffsetY : CONFIG.PHOTO_OFFSET_Y
+  };
+}
+
 function setLang(l){
   LANG=l;
   document.documentElement.lang=l;
@@ -805,24 +813,25 @@ function renderStamp(ctx, size, opts){
     ctx.fill();
     ctx.restore();
   }
-  if(o.drawPhoto && o.photo) drawPhotoInk(ctx, size, o.photo);
+  if(o.drawPhoto && o.photo) drawPhotoInk(ctx, size, o.photo, o.frame);
   const F = FRAME_CACHE[o.frame];
   if(F && F.ok && F.canvas){
     if(F.tainted){ ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.drawImage(F.canvas,0,0,size,size); ctx.restore(); }
     else ctx.drawImage(F.canvas,0,0,size,size);
-  } else { drawVectorBorder(ctx,size); }
+  } else { drawVectorBorder(ctx, size, o.frame); }
   ctx.fillStyle = S.color;
   curvedText(ctx, S.location, cx, cy, CONFIG.RADIUS_TOP*k, -Math.PI/2, CONFIG.FONT_TOP*k, false);
   curvedText(ctx, isoToPretty(o.date), cx, cy, CONFIG.RADIUS_DATE*k, Math.PI/2, CONFIG.FONT_DATE*k, true);
 }
-function drawPhotoInk(ctx, size, img){
-  const k = size/600, cx=size/2, cy=size/2, R = CONFIG.PHOTO_RADIUS*k;
+function drawPhotoInk(ctx, size, img, frameIdx){
+  const m = getFrameMetrics(frameIdx);
+  const k = size/600, cx=size/2, cy=size/2, R = m.radius*k, oy = m.offsetY*k;
   const t = document.createElement('canvas'); t.width=t.height=size;
   const c = t.getContext('2d',{willReadFrequently:true});
-  c.save(); c.beginPath(); c.arc(cx, cy + CONFIG.PHOTO_OFFSET_Y*k, R, 0, Math.PI*2); c.clip();
+  c.save(); c.beginPath(); c.arc(cx, cy + oy, R, 0, Math.PI*2); c.clip();
   const box = 2*R*CONFIG.PHOTO_SCALE, iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height;
   const sc = Math.max(box/iw, box/ih), dw = iw*sc, dh = ih*sc;
-  c.drawImage(img, cx-dw/2, cy + CONFIG.PHOTO_OFFSET_Y*k - dh/2, dw, dh);
+  c.drawImage(img, cx-dw/2, cy + oy - dh/2, dw, dh);
   c.restore();
   try{
     const d = c.getImageData(0,0,size,size), px=d.data, ink=hexToRgb(S.color);
@@ -835,10 +844,11 @@ function drawPhotoInk(ctx, size, img){
     ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.drawImage(t,0,0); ctx.restore();
   }
 }
-function drawVectorBorder(ctx,size){
+function drawVectorBorder(ctx, size, frameIdx){
+  const m = getFrameMetrics(frameIdx);
   const k=size/600, cx=size/2, cy=size/2;
   ctx.save(); ctx.strokeStyle=S.color; ctx.fillStyle=S.color;
-  [[282,6],[274,2],[CONFIG.PHOTO_RADIUS+2,4]].forEach(function(p){
+  [[282,6],[274,2],[m.radius+2,4]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
   });
   ctx.restore();
@@ -908,9 +918,10 @@ const video=$('liveVideo');
 function layoutVideo(){
   const stage=$('stage1'); if(!stage) return;
   const w=stage.clientWidth||0; if(!w) return;
-  const d = w * (2*CONFIG.PHOTO_RADIUS*CONFIG.PHOTO_SCALE)/600;
+  const m = getFrameMetrics(S.frame);
+  const d = w * (2*m.radius*CONFIG.PHOTO_SCALE)/600;
   video.style.width=d+'px'; video.style.height=d+'px';
-  video.style.marginTop = (CONFIG.PHOTO_OFFSET_Y*(w/600))+'px';
+  video.style.marginTop = (m.offsetY*(w/600))+'px';
 }
 function drawOverlay(){
   const c=$('frameOverlay'), x=c.getContext('2d');
