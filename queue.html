@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sello Queue · Camino de Santiago</title>
 <style>
 :root{
@@ -198,13 +198,33 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
   animation:nextScreenBannerPulse 2.2s infinite ease-in-out;
 }
 .next-screen-banner.show{display:block;}
+
+[hidden]{display:none!important}.wrap{max-width:860px}.card-box{padding:clamp(16px,4vw,36px);border-radius:24px}
+.q-progress{max-width:660px;width:100%;margin:12px auto 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;list-style:none;padding:0}
+.q-progress li{height:5px;border-radius:20px;background:#353844}.q-progress li.active{background:var(--gold)}
+.q-step{margin:auto;max-width:730px;width:100%}.q-head{text-align:center;margin:0 auto 17px}
+.q-head h2{font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.04;margin:0 0 7px}.q-head p{color:var(--txt-dim);margin:0 auto;max-width:47ch}
+.q-steps-meta{font-size:.77rem;letter-spacing:.13em;color:var(--gold);text-transform:uppercase;text-align:center;margin:8px 0}
+.q-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:17px auto 1px}.q-actions .btn{min-height:45px;padding-inline:16px}
+.color-pickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.color-btn{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;border:1px solid var(--line);border-radius:14px;min-height:90px;overflow:hidden;padding:0;background:#1a1f2b;color:var(--txt);cursor:pointer}
+.color-btn .q-chip{display:block;min-height:56px;background:var(--surface);box-shadow:inset 0 0 15px #15121233}
+.color-btn .q-color-title{padding:6px 3px;display:block;font-weight:800;font-size:clamp(.72rem,2.5vw,.96rem)}
+.color-btn:hover,.color-btn.sel,.design-btn:hover{border-color:var(--gold)}
+.design-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.design-btn{min-width:0;padding:10px}
+.design-btn canvas{width:100%;height:auto;max-width:155px;border-radius:50%}
+.q-pickup{margin:0 0 12px}.q-confirm{text-align:center;margin:0 0 14px;padding:8px 12px;border-radius:10px;background:var(--card2);color:var(--gold);font-weight:770}
+.q-step .privacy-box{min-height:60px}.q-step #btnSubmit{margin-top:12px;min-height:50px;width:100%}.file-meta{overflow-wrap:anywhere}
+.q-step .btn[disabled]{opacity:.47;cursor:not-allowed}.q-done{text-align:center;padding:15px 0}
+.q-step input:focus-visible,.q-step button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){.color-pickers,.design-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.color-btn{min-height:72px}.color-btn .q-chip{min-height:45px}.q-step .design-btn canvas{width:min(100%,125px)}.camino-head .camino-shell{font-size:1.8rem}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div class="brand"><span>🐚</span><span>Ultreia et Suseia</span></div>
-    <div class="tag">SELLO QUEUE</div>
+    <div class="tag" id="queueVersion">SELLO QUEUE · V2</div>
   </div>
 
   <div class="langs" id="langBar">
@@ -224,6 +244,10 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
       <p class="sub" data-t="subtitle">Sube una imagen o hazte un selfie y configura tu sello del Camino.</p>
     </div>
 
+    <p id="qStep" class="q-steps-meta"></p>
+    <ol class="q-progress" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+    <section class="q-step" data-step="1">
+    <header class="q-head"><h2 data-q="photo"></h2></header>
     <div class="upload-zone">
       <input type="file" id="photoInput" accept="image/*">
       <div class="photo-actions">
@@ -245,22 +269,23 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
       <div class="file-meta" id="fileMeta" data-t="noPhotoYet">Ninguna imagen seleccionada</div>
     </div>
 
-    <div class="row-group">
-      <div class="row-label" data-t="lblColor">Color</div>
-      <div class="color-pickers" id="colorPickers">
-        <button type="button" class="color-btn sel" data-color="#8a2222" style="background:#8a2222"></button>
-        <button type="button" class="color-btn" data-color="#1e3a8a" style="background:#1e3a8a"></button>
-        <button type="button" class="color-btn" data-color="#065f46" style="background:#065f46"></button>
-        <button type="button" class="color-btn" data-color="#111827" style="background:#111827"></button>
-      </div>
-    </div>
 
-    <div class="row-group">
-      <div class="row-label" data-t="lblDesign">Diseño</div>
+    <div class="q-actions"><button type="button" class="btn ghost" id="demoQueue" data-q="sample" hidden></button><button type="button" class="btn ok" id="continuePhoto" data-q="next" disabled></button></div>
+    </section>
+    <section class="q-step" data-step="2" hidden>
+      <header class="q-head"><h2 data-q="color"></h2></header>
+      <div class="color-pickers" id="colorPickers"></div>
+      <div class="q-actions"><button type="button" class="btn ghost" data-back="1" data-q="back"></button></div>
+    </section>
+    <section class="q-step" data-step="3" hidden>
+      <header class="q-head"><h2 data-q="design"></h2></header>
       <div class="design-grid" id="designGrid"></div>
-    </div>
-
-    <div class="row-group">
+      <div class="q-actions"><button type="button" class="btn ghost" data-back="2" data-q="back"></button></div>
+    </section>
+    <section class="q-step" data-step="4" hidden>
+      <header class="q-head"><h2 data-q="finish"></h2></header>
+      <p class="q-confirm" id="qSummary"></p>
+    <div class="row-group q-pickup">
       <div class="row-label" data-t="lblPickup">Entrega</div>
       <div class="pickup-pickers" id="pickupPickers">
         <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow">⚡ Ahora mismo</button>
@@ -277,8 +302,13 @@ h1{font-size:clamp(1.35rem,4vw,1.85rem);margin:0;text-align:center;font-weight:8
       <span data-t="sendOrder">Enviar pedido</span>
     </button>
 
-    <div class="status-msg" id="statusMsg"></div>
-    <div class="next-screen-banner" id="nextScreenBanner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
+    <div class="q-actions"><button type="button" class="btn ghost" data-back="3" data-q="back"></button></div>
+    </section>
+    <section class="q-step q-done" data-step="5" hidden>
+      <header class="q-head"><h2 data-q="done"></h2><p id="qResult" role="status"></p></header>
+      <div class="q-actions"><button type="button" class="btn ghost" id="freshQueue" data-q="fresh"></button></div>
+    </section>
+    <div class="status-msg" id="statusMsg" role="status"></div>
   </div>
 </div>
 
@@ -293,7 +323,7 @@ const CONFIG = {
     { file: "marco4.jpg", key: "opt4" }
   ],
   DEFAULT_LANG: "es",
-  DEFAULT_COLOR: "#8a2222",
+  DEFAULT_COLOR: "#dec8a8",
   DEFAULT_FRAME_INDEX: 0,
   FRAME_THRESHOLD: 120
 };
@@ -473,6 +503,7 @@ const $ = id => document.getElementById(id);
 
 const state = {
   lang: CONFIG.DEFAULT_LANG,
+  step: 1, material:0, result:null,
   file: null,
   sourceLabel: "",
   photoDate: todayISO(),
@@ -485,6 +516,56 @@ const state = {
   submitting: false,
   stream: null
 };
+
+
+const DEMO=location.protocol==="file:"||new URLSearchParams(location.search).get("demo")==="1";
+const MATERIALS=[
+  ["Beige","#dec8a8","#32251d"],["Bamboo","#c5a36d","#30241b"],["Matte White","#f1eee8","#232323"],["Orange","#d77536","#382018"],
+  ["Teal","#277f7c","#112421"],["Saddle Brown","#8d5033","#f3dfc5"],["Kelly Green","#309347","#14271b"],["Red","#ac3a3f","#f8eada"]
+];
+const Q_KEYS="step photo color design finish next back awaiting verified done demo sample fresh uncertain uploading failed".split(" ");
+const Q_LANG={
+ es:["Paso","Elige tu foto","Elige tu color","Elige tu diseño","Recogida y confirmación","Continuar","Volver","Tu foto se envió para procesar. Busca el sello en pantalla 2 cuando aparezca.","El sello ya está en la cola. Continúa en pantalla 2.","¡Buen Camino!","Vista de prueba: no se envió ningún pedido.","Usar foto de ejemplo","Enviar otro motivo","Todavía no pudimos confirmar el envío. Comprueba en pantalla 2 antes de volver a enviarlo.","Enviando foto…","Make no aceptó el envío. Revisa la conexión e inténtalo de nuevo."],
+ gb:["Step","Choose your photo","Choose your colour","Choose your design","Pickup and confirmation","Continue","Back","Your photo was sent for processing. Look for your stamp on screen 2 when it appears.","Your stamp is in the queue. Continue to screen 2.","Buen Camino!","Demo only: no order was sent.","Use sample photo","Send another design","We couldn’t confirm delivery. Check screen 2 before sending again.","Sending photo…","Make did not accept the upload. Check the connection and try again."],
+ de:["Schritt","Wähle dein Foto","Wähle deine Farbe","Wähle dein Design","Abholung und Bestätigung","Weiter","Zurück","Dein Foto wurde zur Verarbeitung gesendet. Schau auf Bildschirm 2 nach deinem Stempel, sobald er erscheint.","Dein Stempel ist in der Warteschlange. Weiter auf Bildschirm 2.","Buen Camino!","Vorschau: Es wurde keine Bestellung gesendet.","Beispielfoto verwenden","Weiteres Motiv senden","Das Senden wurde nicht bestätigt. Prüfe Bildschirm 2, bevor du es erneut versuchst.","Foto wird gesendet …","Make hat den Upload nicht angenommen. Prüfe die Verbindung und versuche es erneut."],
+ fr:["Étape","Choisis ta photo","Choisis ta couleur","Choisis ton motif","Retrait et confirmation","Continuer","Retour","Ta photo a été envoyée pour traitement. Ton tampon apparaîtra sur l’écran 2 une fois prêt.","Ton tampon est en file d’attente. Continue sur l’écran 2.","Buen Camino !","Mode démo : aucune commande envoyée.","Utiliser une photo d’exemple","Envoyer un autre motif","Envoi non confirmé. Vérifie l’écran 2 avant de réessayer.","Envoi de la photo…","Make n’a pas accepté l’envoi. Vérifie ta connexion et réessaie."],
+ pt:["Passo","Escolhe a tua foto","Escolhe a tua cor","Escolhe o teu design","Levantamento e confirmação","Continuar","Voltar","A tua foto foi enviada para processamento. Procura o teu carimbo no ecrã 2 quando aparecer.","O teu carimbo está na fila. Continua no ecrã 2.","Buen Camino!","Demonstração: nenhum pedido foi enviado.","Usar foto de exemplo","Enviar outro design","O envio não foi confirmado. Verifica o ecrã 2 antes de tentar novamente.","A enviar a foto…","O Make não aceitou o envio. Verifica a ligação e tenta novamente."],
+ cn:["步骤","选择照片","选择颜色","选择图案","领取与确认","继续","返回","照片已发送处理。印章就绪后可在屏幕 2 查看。","印章已加入队列。请前往屏幕 2。","Buen Camino!","演示模式：没有发送订单。","使用示例照片","发送另一个图案","尚未确认发送。请先查看屏幕 2，再决定是否重试。","正在发送照片…","Make 未接受上传。请检查网络连接后重试。"],
+ ua:["Крок","Обери фото","Обери колір","Обери дизайн","Отримання та підтвердження","Далі","Назад","Фото надіслано на обробку. Печатка з’явиться на екрані 2, коли буде готова.","Печатка вже в черзі. Перейди до екрана 2.","Buen Camino!","Демонстрація: замовлення не надіслано.","Використати зразок фото","Надіслати інший дизайн","Надсилання не підтверджено. Спочатку перевір екран 2.","Надсилання фото…","Make не прийняв фото. Перевір з’єднання і спробуй знову."]
+};
+const Q=k=>(Q_LANG[state.lang]||Q_LANG.es)[Q_KEYS.indexOf(k)]||k;
+let cameraEpoch=0,photoEpoch=0;
+function qHead(key){
+  return '<header class="q-head"><h2 data-q="'+key+'"></h2></header>';
+}
+function setStep(step,scroll=true){
+  if(state.submitting&&step!==5)return;
+  state.step=step;
+  if(step!==1)stopCamera();
+  document.querySelectorAll('[data-step]').forEach(x=>{x.hidden=Number(x.dataset.step)!==step;});
+  document.querySelectorAll('.q-progress li').forEach((el,i)=>el.classList.toggle('active',i<Math.min(4,step)));
+  $('qStep').textContent=step===5?'':Q('step')+' '+step+' / 4';
+  if(step===3)renderDesignCards();
+  if(step===4){
+    $('qSummary').textContent=MATERIALS[state.material][0]+' · '+T(CONFIG.FRAMES[state.frameIndex].key)+' · '+T(state.pickup==='MANANA'?'pickupTomorrow':'pickupNow');
+  }
+  if(step===5&&state.result)$('qResult').textContent=Q(state.result);
+  if(scroll)window.scrollTo(0,0);
+}
+function pickColor(i){
+  if(state.submitting)return;
+  state.material=i;state.color=MATERIALS[i][1];
+  document.querySelectorAll('.color-btn').forEach((el,k)=>{el.classList.toggle('sel',k===i);el.setAttribute('aria-pressed',String(k===i));});
+  for(let k=0;k<frameCache.length;k++)rebuildFrameColor(k);
+  setStep(3);
+}
+function buildPalette(){
+  MATERIALS.forEach((m,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='color-btn';b.setAttribute('aria-pressed','false');
+    const sw=document.createElement('span');sw.className='q-chip';sw.style.setProperty('--surface',m[1]);sw.setAttribute('aria-hidden','true');
+    const n=document.createElement('span');n.className='q-color-title';n.textContent=m[0];b.append(sw,n);b.onclick=()=>pickColor(i);$('colorPickers').append(b);
+  });
+}
 
 const frameCache = [];
 
@@ -560,7 +641,7 @@ async function preloadFrames(){
 function rebuildFrameColor(i){
   const entry = frameCache[i];
   if(!entry || !entry.ok || !entry.raw) return;
-  const recoloured = recolourFrame(entry.raw, state.color);
+  const recoloured = recolourFrame(entry.raw, MATERIALS[state.material][2]);
   entry.canvas = recoloured.canvas;
   entry.tainted = recoloured.tainted;
 }
@@ -576,7 +657,7 @@ function renderDesignCards(){
     canvas.width = 240;
     canvas.height = 240;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = MATERIALS[state.material][1];
     ctx.fillRect(0, 0, 240, 240);
 
     const entry = frameCache[idx];
@@ -590,7 +671,7 @@ function renderDesignCards(){
         ctx.drawImage(entry.canvas, 0, 0, 240, 240);
       }
     } else {
-      ctx.strokeStyle = state.color;
+      ctx.strokeStyle = MATERIALS[state.material][2];
       ctx.lineWidth = 8;
       ctx.beginPath();
       ctx.arc(120, 120, 100, 0, Math.PI * 2);
@@ -603,7 +684,7 @@ function renderDesignCards(){
     btn.appendChild(label);
     btn.addEventListener("click", () => {
       state.frameIndex = idx;
-      renderDesignCards();
+      setPrivacy(false);setStep(4);
     });
     grid.appendChild(btn);
   });
@@ -619,6 +700,7 @@ function setPrivacy(val){
 
 function updateSubmitState(){
   $("btnSubmit").disabled = !state.file || !state.privacy || state.submitting;
+  $("continuePhoto").disabled=!state.file||state.submitting;
 }
 
 function showStatus(type, msg){
@@ -633,10 +715,6 @@ function hideStatus(){
   el.textContent = "";
 }
 
-function setNextScreenBannerVisible(show){
-  $("nextScreenBanner").classList.toggle("show", !!show);
-}
-
 function setLang(lang){
   state.lang = lang;
   document.documentElement.lang = lang;
@@ -649,10 +727,12 @@ function setLang(lang){
   if(state.file){
     $("fileMeta").textContent = `${state.sourceLabel} (${state.photoDate})`;
   }
-  renderDesignCards();
+  document.querySelectorAll('[data-q]').forEach(x=>{x.textContent=Q(x.dataset.q);});
+  setStep(state.step,false);
 }
 
 function stopCamera(){
+  ++cameraEpoch;
   if(state.stream){
     state.stream.getTracks().forEach(t => t.stop());
     state.stream = null;
@@ -665,7 +745,6 @@ function applySelectedPhoto(file, label, dateIso, dataUrl){
   state.file = file;
   state.sourceLabel = label;
   state.photoDate = dateIso || todayISO();
-  setNextScreenBannerVisible(false);
   $("previewImg").src = dataUrl;
   $("previewWrap").classList.add("show");
   $("fileMeta").textContent = `${state.sourceLabel} (${state.photoDate})`;
@@ -683,40 +762,46 @@ $("btnPickPhoto").addEventListener("click", () => {
 });
 
 $("photoInput").addEventListener("change", e => {
-  const file = e.target.files && e.target.files[0];
-  if(!file) return;
+  const file=e.target.files&&e.target.files[0];
+  const epoch=++photoEpoch;
+  if(!file)return;
+  if(!file.type.startsWith('image/')){showStatus('err',T('noPhotoYet'));return;}
   const dateIso = file.lastModified
     ? new Date(file.lastModified).toISOString().slice(0, 10)
     : todayISO();
   const reader = new FileReader();
   reader.onload = ev => {
-    applySelectedPhoto(file, file.name, dateIso, ev.target.result);
+    if(epoch===photoEpoch&&state.step===1)applySelectedPhoto(file,file.name,dateIso,ev.target.result);
   };
+  reader.onerror=()=>{if(epoch===photoEpoch)showStatus("err",T("noPhotoYet"));};
   reader.readAsDataURL(file);
 });
 
 $("btnTakeSelfie").addEventListener("click", async () => {
   hideStatus();
-  stopCamera();
+  stopCamera();++photoEpoch;const epoch=++cameraEpoch;
   try{
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 1024 }, height: { ideal: 1024 } },
       audio: false
     });
+    if(epoch!==cameraEpoch||state.step!==1){stream.getTracks().forEach(t=>t.stop());return;}
     state.stream = stream;
     $("selfieVideo").srcObject = stream;
     $("cameraBox").classList.add("show");
     await $("selfieVideo").play().catch(() => {});
   }catch(err){
-    showStatus("err", T("errCamera"));
+    if(epoch===cameraEpoch&&state.step===1)showStatus("err",T("errCamera"));
   }
 });
 
 $("btnCloseCamera").addEventListener("click", stopCamera);
 
 $("btnSnapSelfie").addEventListener("click", () => {
-  const video = $("selfieVideo");
-  const size = 1024;
+  const video=$("selfieVideo");
+  if(!state.stream||!video.videoWidth||state.step!==1)return;
+  const epoch=++photoEpoch;
+  const size=1024;
   const vw = video.videoWidth || size;
   const vh = video.videoHeight || size;
   const side = Math.min(vw, vh);
@@ -733,27 +818,41 @@ $("btnSnapSelfie").addEventListener("click", () => {
 
   const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
   canvas.toBlob(blob => {
-    if(!blob) return;
+    if(!blob||epoch!==photoEpoch||state.step!==1)return;
     const file = new File([blob], "selfie_camino.jpg", { type: "image/jpeg" });
     applySelectedPhoto(file, T("selfieLabel"), todayISO(), dataUrl);
   }, "image/jpeg", 0.92);
 });
 
-document.querySelectorAll(".color-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.color = btn.dataset.color;
-    document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
-    for(let i = 0; i < frameCache.length; i++) rebuildFrameColor(i);
-    renderDesignCards();
-  });
-});
+$('continuePhoto').onclick=()=>{if(state.file){hideStatus();setStep(2);}};
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(!state.submitting){hideStatus();setStep(Number(b.dataset.back));}});
+$('freshQueue').onclick=()=>{
+  stopCamera();++photoEpoch;state.file=null;state.sourceLabel='';state.photoDate=todayISO();
+  state.material=0;state.color=MATERIALS[0][1];state.pickup='HOY';state.frameIndex=0;state.result=null;
+  $('photoInput').value='';$('previewImg').removeAttribute('src');$('previewWrap').classList.remove('show');$('fileMeta').textContent=T('noPhotoYet');
+  document.querySelectorAll('.color-btn').forEach(b=>{b.classList.remove('sel');b.setAttribute('aria-pressed','false');});
+  document.querySelectorAll('.pickup-btn').forEach(b=>b.classList.toggle('sel',b.dataset.pickup==='HOY'));
+  hideStatus();setPrivacy(false);setStep(1);
+};
+if(DEMO){
+  $('queueVersion').textContent='SELLO QUEUE · DEMO';
+  $('demoQueue').hidden=false;
+  $('demoQueue').onclick=()=>{
+    stopCamera();++photoEpoch;
+    const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');
+    g.fillStyle='#efe2c9';g.fillRect(0,0,300,300);g.fillStyle='#30251d';
+    g.beginPath();g.ellipse(150,106,52,66,0,0,Math.PI*2);g.fill();
+    g.beginPath();g.ellipse(150,275,103,88,0,0,Math.PI*2);g.fill();
+    c.toBlob(blob=>{if(blob&&state.step===1)applySelectedPhoto(new File([blob],'demo.jpg',{type:'image/jpeg'}),Q('sample'),todayISO(),c.toDataURL());},'image/jpeg');
+  };
+}
 
 document.querySelectorAll(".pickup-btn").forEach(btn => {
   btn.addEventListener("click", () => {
+    if(state.submitting)return;
     state.pickup = btn.dataset.pickup;
     document.querySelectorAll(".pickup-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
+    btn.classList.add("sel");setStep(4,false);
   });
 });
 
@@ -764,15 +863,14 @@ $("privacyBtn").addEventListener("click", () => {
 });
 
 $("btnSubmit").addEventListener("click", async () => {
-  if(!state.file || !state.privacy || state.submitting){
+  if(state.step!==4 || !state.file || !state.privacy || state.submitting){
     showStatus("err", T("errNeedPhotoAndPrivacy"));
     return;
   }
 
   state.submitting = true;
-  setNextScreenBannerVisible(false);
-  setPrivacy(false);
-  showStatus("ok", T("sending"));
+  updateSubmitState();
+  showStatus("ok",Q("uploading"));
 
   const frameObj = CONFIG.FRAMES[state.frameIndex] || CONFIG.FRAMES[0];
   const colorClean = state.color.replace("#", "");
@@ -794,22 +892,29 @@ $("btnSubmit").addEventListener("click", async () => {
   fd.append("foto", state.file, fileName);
 
   try{
-    const res = await fetch(CONFIG.QUEUE_WEBHOOK_URL, {
-      method: "POST",
-      body: fd
-    });
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    setNextScreenBannerVisible(true);
-    showStatus("ok", T("sentOk"));
+    if(DEMO){
+      state.result='demo';
+    }else{
+      const res=await fetch(CONFIG.QUEUE_WEBHOOK_URL,{method:'POST',body:fd});
+      if(!res.ok){
+        showStatus('err',res.status>=500?Q('uncertain'):Q('failed'));return;
+      }
+      const raw=await res.text();
+      let reply=null;
+      try{reply=JSON.parse(raw);}catch(_){}
+      if(reply?.ok===false){showStatus('err',Q('uncertain'));return;}
+      state.result=reply?.ok===true && typeof reply.stamp_id==='string' && reply.stamp_id ? 'verified' : 'awaiting';
+    }
+    state.file=null;$('photoInput').value='';$('previewImg').removeAttribute('src');$('previewWrap').classList.remove('show');
+    hideStatus();setPrivacy(false);setStep(5);
   }catch(err){
-    setNextScreenBannerVisible(false);
-    showStatus("err", T("errSend"));
+    showStatus('err',Q('uncertain'));
   }finally{
-    state.submitting = false;
-    updateSubmitState();
+    state.submitting=false;updateSubmitState();
   }
 });
 
+buildPalette();
 setLang(CONFIG.DEFAULT_LANG);
 updateSubmitState();
 preloadFrames();
