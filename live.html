@@ -333,7 +333,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v7 · STAMPMYFACE</div>
+<div id="buildTag">KIOSK v7.1 · STAMPMYFACE</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -522,7 +522,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 <script>
 const CONFIG = {
   AI_WEBHOOK_URL   : "https://hook.eu1.make.com/lqq9d91pvhkkssmte4ukt8cik4ulgj9v",
-  PRINT_WEBHOOK_URL: "https://hook.eu1.make.com/sr9r5dniiqlkgkyq5eeeihfnw88mj45z",
+  CHECKOUT_URL     : "http://127.0.0.1:5000/api/nuevo-sello",
   INK_COLOR  : "#8a2222",
   FRAMES: [
     { file:"marco1.jpg", key:"opt1", photoRadius:168, photoOffsetY:-6 },
@@ -564,9 +564,9 @@ const MATERIALS = [
 ];
 const V_KEYS="colorStep colorTitle colorSub designStep designTitle designSub reviewStep reviewTitle pickupTitle continue consentStep consentTitle consentSub checkout expiredTitle expiredSub sendFail demoPhoto demoDone sentNext".split(" ");
 const V_ROWS={
- es:["2 / 5 · Color","Elige tu color","Ocho acabados para tu sello del Camino.","3 / 5 · Diseño","Elige el diseño","Cuatro maneras de recordar tu Camino.","4 / 5 · Tu sello","Así queda tu sello","¿Cuándo lo recoges?","Continuar","5 / 5 · Confirmación","Último paso","Acepta la protección de datos para mandar tu sello al checkout.","Mandar al checkout","Se acabó el tiempo","Tu sello no se ha enviado. Puedes empezar de nuevo.","No pudimos enviar el sello. Revisa la conexión e inténtalo de nuevo.","Probar con una foto de ejemplo","Vista de prueba: no se ha enviado ningún pedido.","Continúa en pantalla 2 para elegir tus sellos y la cantidad."],
- gb:["2 / 5 · Colour","Choose your colour","Eight finishes for your Camino stamp.","3 / 5 · Design","Choose your design","Four ways to remember your Camino.","4 / 5 · Your stamp","Your finished stamp","When will you pick it up?","Continue","5 / 5 · Confirmation","One last step","Accept the data processing notice to send your stamp to checkout.","Send to checkout","Time is up","Your stamp was not sent. You can start again.","We couldn’t send your stamp. Check the connection and try again.","Try with a sample photo","Demo only: no order was sent.","Continue to screen 2 to choose your stamps and quantities."],
- de:["2 / 5 · Farbe","Wähle deine Farbe","Acht Oberflächen für deinen Camino-Stempel.","3 / 5 · Design","Wähle dein Design","Vier Erinnerungen an deinen Camino.","4 / 5 · Dein Stempel","So sieht dein Stempel aus","Wann holst du ihn ab?","Weiter","5 / 5 · Bestätigung","Noch ein Schritt","Stimme der Datenverarbeitung zu, um deinen Stempel zum Checkout zu senden.","Zum Checkout senden","Die Zeit ist abgelaufen","Dein Stempel wurde nicht gesendet. Du kannst neu beginnen.","Senden fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.","Beispielfoto verwenden","Vorschau: Es wurde keine Bestellung gesendet.","Wähle auf Bildschirm 2 deine Stempel und Stückzahlen."],
+ es:["2 / 5 · Color","Elige tu color","Ocho acabados para tu sello del Camino.","3 / 5 · Diseño","Elige el diseño","Cuatro maneras de recordar tu Camino.","4 / 5 · Tu sello","Así queda tu sello","¿Cuándo lo recoges?","Continuar","5 / 5 · Confirmación","Último paso","Acepta la protección de datos para mandar tu sello al checkout.","Mandar al checkout","Se acabó el tiempo","Tu sello no se ha enviado. Puedes empezar de nuevo.","El checkout local no confirmó el sello. Revisa que el servidor esté abierto y que este sitio tenga permiso para acceder a la red local.","Probar con una foto de ejemplo","Vista de prueba: no se ha enviado ningún pedido.","Continúa en pantalla 2 para elegir tus sellos y la cantidad."],
+ gb:["2 / 5 · Colour","Choose your colour","Eight finishes for your Camino stamp.","3 / 5 · Design","Choose your design","Four ways to remember your Camino.","4 / 5 · Your stamp","Your finished stamp","When will you pick it up?","Continue","5 / 5 · Confirmation","One last step","Accept the data processing notice to send your stamp to checkout.","Send to checkout","Time is up","Your stamp was not sent. You can start again.","The local checkout did not confirm the stamp. Check the station server and the site’s local network permission.","Try with a sample photo","Demo only: no order was sent.","Continue to screen 2 to choose your stamps and quantities."],
+ de:["2 / 5 · Farbe","Wähle deine Farbe","Acht Oberflächen für deinen Camino-Stempel.","3 / 5 · Design","Wähle dein Design","Vier Erinnerungen an deinen Camino.","4 / 5 · Dein Stempel","So sieht dein Stempel aus","Wann holst du ihn ab?","Weiter","5 / 5 · Bestätigung","Noch ein Schritt","Stimme der Datenverarbeitung zu, um deinen Stempel zum Checkout zu senden.","Zum Checkout senden","Die Zeit ist abgelaufen","Dein Stempel wurde nicht gesendet. Du kannst neu beginnen.","Der lokale Checkout hat den Stempel nicht bestätigt. Prüfe den Stationsserver und die Berechtigung für das lokale Netzwerk.","Beispielfoto verwenden","Vorschau: Es wurde keine Bestellung gesendet.","Wähle auf Bildschirm 2 deine Stempel und Stückzahlen."],
  fr:["2 / 5 · Couleur","Choisis ta couleur","Huit finitions pour ton tampon du Camino.","3 / 5 · Motif","Choisis ton motif","Quatre façons de te souvenir de ton Camino.","4 / 5 · Ton tampon","Voici ton tampon","Quand veux-tu le récupérer ?","Continuer","5 / 5 · Confirmation","Dernière étape","Accepte le traitement des données pour envoyer ton tampon à la caisse.","Envoyer à la caisse","Temps écoulé","Ton tampon n’a pas été envoyé. Tu peux recommencer.","Envoi impossible. Vérifie la connexion et réessaie.","Essayer avec une photo d’exemple","Mode démo : aucune commande envoyée.","Sur l’écran 2, choisis tes tampons et la quantité."],
  pt:["2 / 5 · Cor","Escolhe a tua cor","Oito acabamentos para o teu carimbo do Caminho.","3 / 5 · Design","Escolhe o teu design","Quatro formas de recordar o teu Caminho.","4 / 5 · O teu carimbo","Assim fica o teu carimbo","Quando vais levantá-lo?","Continuar","5 / 5 · Confirmação","Último passo","Aceita o tratamento dos dados para enviar o carimbo para a caixa.","Enviar para a caixa","O tempo acabou","O carimbo não foi enviado. Podes recomeçar.","Não foi possível enviar. Verifica a ligação e tenta novamente.","Experimentar com uma foto de exemplo","Demonstração: nenhum pedido foi enviado.","No ecrã 2, escolhe os carimbos e as quantidades."],
  cn:["2 / 5 · 颜色","选择颜色","为你的朝圣之路纪念印章选择八种饰面之一。","3 / 5 · 图案","选择图案","四种图案，纪念你的朝圣之路。","4 / 5 · 你的印章","这是你的印章","什么时候领取？","继续","5 / 5 · 确认","最后一步","同意处理个人数据后，即可将印章发送至结账页面。","发送至结账","时间到","印章未发送。你可以重新开始。","发送失败。请检查网络连接后重试。","使用示例照片","演示模式：没有发送订单。","在屏幕 2 选择印章及数量。"],
@@ -727,7 +727,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 const S  = { frame: CONFIG.DEFAULT_FRAME_INDEX, date: todayISO(), aiImage: null, color: CONFIG.INK_COLOR,
              location: "", threshold: CONFIG.LINE_THRESHOLD,
              qty: 1, price: 4, pickup: "HOY", canal: "LIVE",
-             rawPhoto:null, material:0, deadline:0, screen:null, printing:false, privacyAccepted:false };
+             rawPhoto:null, draftId:null, material:0, deadline:0, screen:null, printing:false, privacyAccepted:false };
 const timers = { selfie:null, edit:null, done:null };
 
 function todayISO(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
@@ -968,7 +968,7 @@ function go(id){
   if(id==='s3')timers.done=setTimeout(()=>go('s0'),CONFIG.DONE_TIMEOUT*1000);
 }
 function resetSession(){
-  abortAI();S.aiImage=null;S.rawPhoto=null;S.aiAttempt=0;S.printing=false;S.deadline=0;
+  abortAI();S.aiImage=null;S.rawPhoto=null;S.draftId=null;S.aiAttempt=0;S.printing=false;S.deadline=0;
   S.frame=CONFIG.DEFAULT_FRAME_INDEX;S.date=todayISO();S.qty=1;S.price=4;S.pickup="HOY";S.canal="LIVE";
   S.location="";S.threshold=CONFIG.LINE_THRESHOLD;$('thresholdRange').value=S.threshold;
   applyMaterial(0);setPrivacyAccepted(false);
@@ -1123,38 +1123,44 @@ function exportJpegBlob(){
   });
 }
 
-async function sendPrintToDrive(){
-  if(DEMO)return;
-  if(!CONFIG.PRINT_WEBHOOK_URL)throw Error("Missing checkout endpoint");
-  const blob = await exportJpegBlob();
-  if(!blob)throw Error("Missing export");
-  const estilo = (CONFIG.FRAMES[S.frame] && CONFIG.FRAMES[S.frame].file) || "marco1.jpg";
-  const colorClean = S.color.replace("#", "");
-  const fileName = `${S.canal}_${S.pickup}_${estilo.replace(".jpg","")}_${colorClean}_x${S.qty}.jpg`;
-
-  const fd = new FormData();
-  fd.append("canal", S.canal);
-  fd.append("recogida", S.pickup);
-  fd.append("cantidad", String(S.qty));
-  fd.append("precio", String(S.price));
-  fd.append("estilo", estilo);
-  fd.append("color", colorClean);
-  fd.append("fecha", S.date);
-  fd.append("lang", LANG);
-  fd.append("privacidad", "true");
-  fd.append("imagen", blob, fileName);
-
-  const res=await fetch(CONFIG.PRINT_WEBHOOK_URL,{method:'POST',body:fd});
-  if(!res.ok)throw Error('Checkout HTTP '+res.status);
+function asDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.addEventListener('load',()=>resolve(reader.result),{once:true});
+    reader.addEventListener('error',()=>reject(reader.error||Error('Cannot read JPG')),{once:true});
+    reader.readAsDataURL(blob);
+  });
 }
 
+async function sendToLocalCheckout(){
+  if(DEMO)return;
+  const blob=await exportJpegBlob();
+  if(!blob)throw Error("Missing export");
+  const encoded=await asDataURL(blob);
+  if(typeof encoded!=='string'||!encoded.startsWith('data:image/jpeg;base64,'))throw Error('Invalid JPG');
+  // Keep the same draft ID if the browser did not receive the first response.
+  if(!S.draftId)S.draftId='STP-'+crypto.randomUUID();
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const res=await fetch(CONFIG.CHECKOUT_URL,{
+      method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
+      targetAddressSpace:'loopback',signal:controller.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({stamp_id:S.draftId,source:S.canal==='QUEUE'?'qr':'live',ext:'jpg',image_base64:encoded})
+    });
+    if(!res.ok)throw Error('Checkout HTTP '+res.status);
+    const saved=await res.json();
+    if(saved.ok!==true||saved.stamp_id!==S.draftId)throw Error('Draft not confirmed');
+  }finally{clearTimeout(timeout);}
+}
 async function doPrint(){
   if(S.screen!=='sConsent'||S.printing||!S.aiImage||!S.privacyAccepted||!canDecide())return;
   S.printing=true;updatePrintButtonState();$('sendError').hidden=true;$('backReview').disabled=true;
   try{
     $('doneSummaryText').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);
     $('doneSummaryPickup').textContent=T(S.pickup==='MANANA'?'pickupTomorrow':'pickupNow');
-    await sendPrintToDrive();
+    await sendToLocalCheckout();
     $('doneGuide').textContent=V(DEMO?'demoDone':'sentNext');
     $('s3').querySelector('.screen2-banner').hidden=DEMO;
     go('s3');
@@ -1241,7 +1247,7 @@ $('toConsent').addEventListener('click',()=>{if(canDecide()&&S.aiImage)go('sCons
 $('backReview').addEventListener('click',()=>{if(canDecide()&&!S.printing)go('sReview');});
 $('restartExpired').addEventListener('click',()=>go('s0'));
 if(DEMO){
-  $('buildTag').textContent='KIOSK v7 · DEMO';
+  $('buildTag').textContent='KIOSK v7.1 · DEMO';
   for(const [id,parent] of [['demoPhoto','s1'],['demoQR','s1b']]){
     const b=document.createElement('button');b.type='button';b.id=id;b.className='btn ghost sm';b.dataset.v='demoPhoto';
     b.onclick=()=>beginDecisions(samplePhoto());$(parent).querySelector('.stage0').append(b);
