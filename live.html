@@ -330,6 +330,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 @media(max-height:650px) and (min-width:601px){.decision-body{gap:10px;padding-block:6px}.flow-head h1{font-size:clamp(1.5rem,4.3vw,2.7rem)}.swatch{height:clamp(36px,11vh,88px)}.card-name{padding:6px 3px}.frame-card canvas{width:min(100%,36vh)}}
 @media(prefers-reduced-motion:reduce){.decision,.swatch-card,.frame-card{transition:none}}
 .swatch{display:grid;place-items:center;--swatch-face:var(--chip);color:color-mix(in srgb,var(--chip) 31%,#1e120a);background:var(--chip);overflow:hidden}.swatch svg{display:block;width:auto;height:82%;aspect-ratio:1;max-width:86%;max-height:140px}
+.pickup-code{font-family:monospace;font-size:clamp(2rem,7vw,4.2rem);font-weight:800;letter-spacing:.13em;color:var(--gold);margin:0 auto}
 </style>
 </head>
 <body>
@@ -514,6 +515,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
       <div id="doneSummaryText" style="font-size:1.05rem;font-weight:700;"></div>
       <div id="doneSummaryPickup" style="font-size:0.9rem;color:var(--txt-dim);margin-top:4px;"></div>
     </div>
+    <span id="checkoutCodeHint" hidden></span><p id="checkoutCode" class="pickup-code" aria-live="polite"></p>
     <p class="sub" id="doneGuide" data-v="sentNext"></p>
     <button class="btn ghost" id="btnDoneNow" data-t="finish">Finalizar</button>
     <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
@@ -543,7 +545,7 @@ const CONFIG = {
   RADIUS_DATE      : 295,
   SELFIE_COUNTDOWN : 10,
   EDIT_COUNTDOWN   : 60,
-  DONE_TIMEOUT     : 10,
+  DONE_TIMEOUT     : 25,
   IDLE_TIMEOUT     : 90,
   AI_TIMEOUT       : 30,
   AI_MAX_ATTEMPTS  : 3,
@@ -1135,7 +1137,7 @@ function asDataURL(blob){
 }
 
 async function sendToLocalCheckout(){
-  if(DEMO)return;
+  if(DEMO)return '';
   const blob=await exportJpegBlob();
   if(!blob)throw Error("Missing export");
   const encoded=await asDataURL(blob);
@@ -1149,11 +1151,12 @@ async function sendToLocalCheckout(){
       method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
       targetAddressSpace:'loopback',signal:controller.signal,
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({stamp_id:S.draftId,source:S.canal==='QUEUE'?'qr':'live',ext:'jpg',image_base64:encoded})
+      body:JSON.stringify({stamp_id:S.draftId,source:S.canal==='QUEUE'?'qr':'live',ext:'jpg',image_base64:encoded,color:MATERIALS[S.material][0],recogida:S.pickup,estilo:CONFIG.FRAMES[S.frame].file})
     });
     if(!res.ok)throw Error('Checkout HTTP '+res.status);
     const saved=await res.json();
-    if(saved.ok!==true||saved.stamp_id!==S.draftId)throw Error('Draft not confirmed');
+    if(saved.ok!==true||saved.stamp_id!==S.draftId||!/^(?:[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}|(?!000)[0-9]{3})$/.test(saved.checkout_code||''))throw Error('Draft not confirmed');
+    return saved.checkout_code;
   }finally{clearTimeout(timeout);}
 }
 async function doPrint(){
@@ -1162,7 +1165,9 @@ async function doPrint(){
   try{
     $('doneSummaryText').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);
     $('doneSummaryPickup').textContent=T(S.pickup==='MANANA'?'pickupTomorrow':'pickupNow');
-    await sendToLocalCheckout();
+    const code=await sendToLocalCheckout();
+    $('checkoutCode').textContent=code.length===6?code.slice(0,3)+'-'+code.slice(3):code;
+    $('checkoutCode').hidden=!code;const receiptLabels={es:'Código para la pantalla 2',gb:'Code for screen 2',de:'Code für Bildschirm 2',fr:'Code pour l’écran 2',pt:'Código para o ecrã 2',cn:'2号屏幕取件码',ua:'Код для екрана 2'}; $('checkoutCodeHint').textContent=receiptLabels[LANG]||receiptLabels.es; $('checkoutCodeHint').hidden=!code;
     $('doneGuide').textContent=V(DEMO?'demoDone':'sentNext');
     $('s3').querySelector('.screen2-banner').hidden=DEMO;
     go('s3');
