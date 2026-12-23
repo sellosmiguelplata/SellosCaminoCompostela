@@ -489,7 +489,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
       <div class="review-controls">
         <div class="qty-line"><h2 data-new="quantity"></h2><div class="qty-step"><button id="minusQty" class="btn ghost">−</button><output id="quantity">1</output><button id="plusQty" class="btn ghost">+</button></div><strong id="orderTotal" class="order-total">4 €</strong></div>
         <p id="priceNote" data-new="pricePending" class="sub" hidden></p>
-        <p class="wait-box"><b data-new="wait"></b><span data-new="waitPending"></span></p>
+        <p class="wait-box"><b data-new="wait"></b><span id="waitEstimate" data-new="waitPending" aria-live="polite"></span></p>
         <h2 data-v="pickupTitle"></h2>
         <div class="pickup-pickers" id="pickupPickers">
           <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow" aria-pressed="true"></button>
@@ -750,6 +750,7 @@ const S  = { frame: CONFIG.DEFAULT_FRAME_INDEX, date: todayISO(), aiImage: null,
              qty: 1, price: 4, pickup: "HOY", canal: "LIVE",
              rawPhoto:null, draftId:null, material:0, deadline:0, screen:null, printing:false, privacyAccepted:false,processingAccepted:false,orderPayload:null };
 const timers = { selfie:null, edit:null, done:null };
+let waitEpoch=0, waitPoll=null, waitAbort=null;
 
 function todayISO(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
@@ -967,6 +968,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(el=>{el.classList.remove('visible','show');});
   const el=$(id); if(!el)return;
   S.screen=id;
+  stopWaitPolling();
   el.classList.add('show');
   requestAnimationFrame(()=>{sizeStages();requestAnimationFrame(()=>{
     if(S.screen===id){el.classList.add('visible');sizeStages();}
@@ -979,7 +981,7 @@ function go(id){
   if(id==='s0'||id==='sExpired')resetSession();
   if(id==='s1a')enterSelfie();
   if(id==='s2'){updateCards();drawPreview();updatePrintButtonState();}
-  if(id==='sReview'){ $('confirmSummary').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);$('sendError').hidden=true;setPrivacyAccepted(false);drawPreview();updateQuantity();}
+  if(id==='sReview'){ $('confirmSummary').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);$('sendError').hidden=true;setPrivacyAccepted(false);drawPreview();updateQuantity();waitPoll=setInterval(refreshWaitEstimate,5000);}
   if(id==='s3'){celebrateSuccess();timers.done=setTimeout(()=>go('s0'),CONFIG.DONE_TIMEOUT*1000);}
 }
 function celebrateSuccess(){
@@ -1131,9 +1133,30 @@ document.querySelectorAll('.pickup-btn').forEach(b=>b.addEventListener('click',(
   document.querySelectorAll('.pickup-btn').forEach(btn=>{
     const yes=btn===b;btn.classList.toggle('sel',yes);btn.setAttribute('aria-pressed',String(yes));
   });
+  refreshWaitEstimate();
 }));
 $('privacyBtn').addEventListener('click',()=>{if(canDecide()&&!S.printing)setPrivacyAccepted(!S.privacyAccepted);});
 $('thresholdRange').addEventListener('input',e=>{if(canDecide()&&!S.orderPayload){S.threshold=Number(e.target.value);drawPreview();}});
+function stopWaitPolling(){
+  ++waitEpoch; if(waitAbort){waitAbort.abort();waitAbort=null;} if(waitPoll){clearInterval(waitPoll);waitPoll=null;}
+}
+function refreshWaitEstimate(){
+  if(S.screen!=='sReview')return;
+  const el=$('waitEstimate'), epoch=++waitEpoch;
+  if(waitAbort)waitAbort.abort();
+  if(S.pickup==='MANANA'){el.textContent=T('pickupTomorrow');return;}
+  if(DEMO){el.textContent=N('waitPending');return;}
+  const ctrl=new AbortController(); waitAbort=ctrl;
+  const timeout=setTimeout(()=>ctrl.abort(),3000);
+  const url=CONFIG.CHECKOUT_URL.replace('/api/nuevo-sello','/api/espera')+'?copies='+S.qty+'&color='+encodeURIComponent(MATERIALS[S.material][0]);
+  fetch(url,{signal:ctrl.signal,cache:'no-store'}).then(async r=>{
+    const d=await r.json();
+    if(epoch!==waitEpoch||S.screen!=='sReview')return;
+    if(!r.ok||!d.ok||!Number.isInteger(d.minutes)||d.minutes<1)throw Error('estimate unavailable');
+    const units={cn:' 分钟',ua:' хв',es:' min',gb:' min',de:' Min.',fr:' min',pt:' min'};
+    el.textContent='≈ '+d.minutes+(units[LANG]||' min');
+  }).catch(()=>{if(epoch===waitEpoch&&S.screen==='sReview')el.textContent=N('waitPending');}).finally(()=>clearTimeout(timeout));
+}
 function updateQuantity(){
   S.price=PRICES[S.qty];
   $('quantity').textContent=String(S.qty);
@@ -1142,6 +1165,7 @@ function updateQuantity(){
   $('minusQty').disabled=S.qty<=1||S.printing||!!S.orderPayload;
   $('plusQty').disabled=S.qty>=5||S.printing||!!S.orderPayload;
   updatePrintButtonState();
+  if(S.screen==='sReview'){ $('waitEstimate').textContent=N('waitPending');refreshWaitEstimate();}
 }
 $('minusQty').onclick=()=>{if(canDecide()&&!S.orderPayload&&S.qty>1){S.qty--;updateQuantity();}};
 $('plusQty').onclick=()=>{if(canDecide()&&!S.orderPayload&&S.qty<5){S.qty++;updateQuantity();}};
