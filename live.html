@@ -343,11 +343,12 @@ input[type="range"] { flex: 1; max-width: 180px; }
 .victory-bit{position:absolute;left:var(--x);top:-15px;width:9px;height:13px;border-radius:2px;background:var(--c);animation:victory-fall 3.8s var(--delay) ease-in forwards}
 @keyframes victory-fall{0%{transform:translate(0,-20px) rotate(0deg);opacity:1}90%{opacity:1}100%{transform:translate(var(--drift),103vh) rotate(540deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.victory-bit{animation:none;display:none}}
+#sReview #stage2{background:#fff}
 </style>
 </head>
 <body>
 
-<div id="buildTag">KIOSK v8 · STAMPMYFACE</div>
+<div id="buildTag">KIOSK v8.1 · STAMPMYFACE</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -1113,15 +1114,15 @@ function updateCards(){
   document.querySelectorAll('.frame-card').forEach((button,i)=>{
     const c=button.querySelector('canvas'),m=MATERIALS[S.material];
     button.setAttribute('aria-pressed',String(i===S.frame));
-    renderStamp(c.getContext('2d'),c.width,{frame:i,photo:null,date:S.date,surface:m[1],ink:m[2]});
+    renderStamp(c.getContext('2d'),c.width,{frame:i,photo:null,date:S.date,surface:'#ffffff',ink:'#222222'});
   });
 }
 function drawPreview(){
   const c=$('stampCanvas'),m=MATERIALS[S.material];
   const prep=$('prepCanvas');
-  renderStamp(prep.getContext('2d'),prep.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:m[2]});
+  renderStamp(prep.getContext('2d'),prep.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:'#ffffff',ink:m[1]});
   c.hidden=!S.aiImage;
-  if(S.aiImage)renderStamp(c.getContext('2d'),c.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:m[2]});
+  if(S.aiImage)renderStamp(c.getContext('2d'),c.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:'#ffffff',ink:m[1]});
 }
 document.querySelectorAll('.pickup-btn').forEach(b=>b.addEventListener('click',()=>{
   if(!canDecide()||S.orderPayload)return;
@@ -1178,7 +1179,7 @@ async function sendToLocalCheckout(){
       method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',targetAddressSpace:'loopback',
       signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(S.orderPayload)
     });
-    if(!res.ok)throw Error('Order HTTP '+res.status);
+    if(!res.ok)throw Error('HTTP '+res.status);
     const saved=await res.json();
     if(saved.ok!==true||saved.stamp_id!==S.draftId||typeof saved.order_id!=='string')throw Error('Not confirmed');
     return saved.order_id;
@@ -1198,7 +1199,7 @@ async function doPrint(){
   }catch(error){
     S.printing=false;
     if(Date.now()>=S.deadline)go('sExpired');
-    else{$('sendError').textContent=V('sendFail');$('sendError').hidden=false;updateQuantity();}
+    else{$('sendError').textContent=V('sendFail')+(error instanceof Error?' ('+error.message.slice(0,100)+')':'');$('sendError').hidden=false;updateQuantity();}
   }finally{$('backReview').disabled=!!S.orderPayload;S.printing=false;}
 }
 
@@ -1276,7 +1277,7 @@ $('toConsent').addEventListener('click',()=>{if(canDecide()&&S.aiImage)go('sRevi
 $('backReview').addEventListener('click',()=>{if(canDecide()&&!S.printing&&!S.orderPayload)go('s2');});
 $('restartExpired').addEventListener('click',()=>go('s0'));
 if(DEMO){
-  $('buildTag').textContent='KIOSK v8 · DEMO';
+  $('buildTag').textContent='KIOSK v8.1 · DEMO';
   for(const [id,parent] of [['demoPhoto','s1'],['demoQR','s1b']]){
     const b=document.createElement('button');b.type='button';b.id=id;b.className='btn ghost sm';b.dataset.v='demoPhoto';
     b.onclick=()=>beginDecisions(samplePhoto());$(parent).querySelector('.stage0').append(b);
