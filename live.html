@@ -331,11 +331,23 @@ input[type="range"] { flex: 1; max-width: 180px; }
 @media(prefers-reduced-motion:reduce){.decision,.swatch-card,.frame-card{transition:none}}
 .swatch{display:grid;place-items:center;--swatch-face:var(--chip);color:color-mix(in srgb,var(--chip) 31%,#1e120a);background:var(--chip);overflow:hidden}.swatch svg{display:block;width:auto;height:82%;aspect-ratio:1;max-width:86%;max-height:140px}
 .pickup-code{font-family:monospace;font-size:clamp(2rem,7vw,4.2rem);font-weight:800;letter-spacing:.13em;color:var(--gold);margin:0 auto}
+
+.personal-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,42px);align-items:center}
+.portrait-panel{display:grid;place-items:center;gap:12px;min-width:0}
+#prepCanvas{width:min(100%,52vh,570px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 12px 26px #0006}
+.choices-panel{display:grid;gap:10px;min-width:0}.choices-panel h2{color:var(--gold);font-size:clamp(1rem,2vw,1.5rem);margin:0}
+.choices-panel .swatch-grid,.choices-panel .design-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.choices-panel .swatch{height:clamp(40px,9vh,94px)}.choices-panel .card-name{padding:5px 2px;font-size:clamp(.65rem,1.3vw,.98rem)}.choices-panel .frame-card{padding:5px}.choices-panel .frame-card canvas{width:min(100%,12vh,112px)}
+.qty-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.qty-line h2{margin:0}.qty-step{display:flex;align-items:center;gap:8px}.qty-step button{min-width:42px;width:42px;padding:8px}.order-total{color:var(--gold);font-size:clamp(1.4rem,3vw,2.4rem)}.wait-box{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}.wait-box span{color:var(--txt-dim)}.order-body .privacy-box{width:100%;margin-bottom:10px}.order-body .flow-head h1{font-size:clamp(1.5rem,3.8vw,3rem)}.celebrate{font-size:clamp(1.4rem,4vw,2.6rem)}
+#checkoutCode{font-size:clamp(.85rem,2vw,1.45rem);letter-spacing:.03em;overflow-wrap:anywhere;max-width:90vw}
+@media(max-width:700px){.personal-grid{grid-template-columns:1fr;gap:12px}#prepCanvas{width:min(68vw,32vh,340px)}.choices-panel .frame-card canvas{width:min(100%,12vh,80px)}.order-body #stage2{width:min(70vw,30vh,350px)}}
+.victory-bit{position:absolute;left:var(--x);top:-15px;width:9px;height:13px;border-radius:2px;background:var(--c);animation:victory-fall 3.8s var(--delay) ease-in forwards}
+@keyframes victory-fall{0%{transform:translate(0,-20px) rotate(0deg);opacity:1}90%{opacity:1}100%{transform:translate(var(--drift),103vh) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.victory-bit{animation:none;display:none}}
 </style>
 </head>
 <body>
 
-<div id="buildTag">KIOSK v7.1 · STAMPMYFACE</div>
+<div id="buildTag">KIOSK v8 · STAMPMYFACE</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -444,60 +456,47 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </section>
 
 
-<!-- DECISION 1: COLOR -->
+<!-- SCENE 4: LIVE PERSONALISATION -->
 <section id="s2" class="screen decision">
-  <div class="topbar"><span class="brand" data-v="colorStep"></span><button class="btn ghost sm" id="btnCancel2" data-t="cancel"></button></div>
-  <div class="decision-body color-body">
-    <div class="flow-head"><p class="flow-kicker">STAMPMYFACE</p><h1 data-v="colorTitle"></h1><p class="sub" data-v="colorSub"></p></div>
-    <div class="swatch-grid" id="colorPickers"></div>
-  </div>
-</section>
-<!-- DECISION 2: DESIGN -->
-<section id="sDesign" class="screen decision">
-  <div class="topbar"><span class="brand" data-v="designStep"></span><button class="btn ghost sm" id="backColor" data-t="back"></button></div>
-  <div class="decision-body design-body">
-    <div class="flow-head"><p class="material-pill" id="activeMaterial"></p><h1 data-v="designTitle"></h1><p class="sub" data-v="designSub"></p></div>
-    <div class="design-grid" id="designCards"></div>
-  </div>
-</section>
-<!-- DECISION 3: PREVIEW -->
-<section id="sReview" class="screen decision">
-  <div class="topbar"><span class="brand" data-v="reviewStep"></span><button class="btn ghost sm" id="backDesign" data-t="back"></button></div>
-  <div class="decision-body review-body">
-    <div class="flow-head"><h1 data-v="reviewTitle"></h1></div>
-    <div class="review-grid">
-      <div class="review-portrait"><div id="wrap2"><div class="stage" id="stage2">
-        <canvas id="stampCanvas" width="600" height="600" hidden></canvas>
-      </div></div>
+  <div class="topbar"><span class="brand">🐚 CAMINO DE SANTIAGO</span><button class="btn ghost sm" id="btnCancel2" data-t="cancel"></button></div>
+  <div class="decision-body unified-body">
+    <div class="flow-head"><p class="flow-kicker">✧ STAMP MY FACE ✧</p><h1 data-new="personalize"></h1></div>
+    <div class="personal-grid">
+      <div class="portrait-panel">
+        <canvas id="prepCanvas" width="600" height="600" aria-label="Preview"></canvas>
         <div class="badge" id="aiBadge" role="status" hidden><span class="spin"></span><span id="aiBadgeTxt"></span></div>
+        <div id="aiError" class="panel" hidden><p data-t="aiErrMsg"></p><button class="btn sm" id="btnRetryAi" data-t="retry"></button></div>
+        <button type="button" class="btn ghost" id="allowProcessing" data-new="startProcessing"></button>
       </div>
-      <div class="review-controls">
-        <div id="aiError" class="panel" hidden><h3 data-t="aiErrTitle"></h3><p data-t="aiErrMsg"></p>
-          <button class="btn sm" id="btnRetryAi" data-t="retry"></button></div>
-        <div id="reviewActions">
-          <h2 data-v="pickupTitle"></h2>
-          <div class="pickup-pickers" id="pickupPickers">
-            <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow" aria-pressed="true"></button>
-            <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow" aria-pressed="false"></button>
-          </div>
-          <div class="detailbox"><label for="thresholdRange" data-t="thresholdLabel"></label>
-            <input id="thresholdRange" type="range" min="10" max="240" step="5" value="110"></div>
-          <button class="btn ok big flow-cta" id="toConsent" data-v="continue" disabled></button>
-        </div>
+      <div class="choices-panel">
+        <h2 data-new="color"></h2><div class="swatch-grid" id="colorPickers"></div>
+        <h2 data-new="design"></h2><div class="design-grid" id="designCards"></div>
+        <button class="btn ok big flow-cta" id="toConsent" data-v="continue" disabled></button>
       </div>
     </div>
   </div>
 </section>
-<!-- DECISION 4: CONSENT -->
-<section id="sConsent" class="screen decision">
-  <div class="topbar"><span class="brand" data-v="consentStep"></span><button class="btn ghost sm" id="backReview" data-t="back"></button></div>
-  <div class="decision-body consent-body">
-    <div class="flow-head"><p class="flow-kicker">STAMPMYFACE</p><h1 data-v="consentTitle"></h1><p class="sub" data-v="consentSub"></p></div>
-    <div class="confirm-card">
-      <p class="material-pill" id="confirmSummary"></p>
-      <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false"><span class="privacy-check" id="privacyMark"></span><span class="privacy-label" data-t="privacyConsent"></span></button>
-      <p id="sendError" class="panel" role="alert" hidden></p>
-      <button class="btn ok big flow-cta" id="btnPrint" data-v="checkout" disabled></button>
+<!-- SCENE 5: FINAL PRODUCT AND ORDER -->
+<section id="sReview" class="screen decision">
+  <div class="topbar"><span class="brand">🐚 STAMP MY FACE</span><button class="btn ghost sm" id="backReview" data-t="back"></button></div>
+  <div class="decision-body order-body">
+    <div class="flow-head"><h1 data-new="final"></h1></div>
+    <div class="review-grid">
+      <div class="review-portrait"><div id="wrap2"><div class="stage" id="stage2"><canvas id="stampCanvas" width="600" height="600" hidden></canvas></div></div><p class="material-pill" id="confirmSummary"></p></div>
+      <div class="review-controls">
+        <div class="qty-line"><h2 data-new="quantity"></h2><div class="qty-step"><button id="minusQty" class="btn ghost">−</button><output id="quantity">1</output><button id="plusQty" class="btn ghost">+</button></div><strong id="orderTotal" class="order-total">4 €</strong></div>
+        <p id="priceNote" data-new="pricePending" class="sub" hidden></p>
+        <p class="wait-box"><b data-new="wait"></b><span data-new="waitPending"></span></p>
+        <h2 data-v="pickupTitle"></h2>
+        <div class="pickup-pickers" id="pickupPickers">
+          <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow" aria-pressed="true"></button>
+          <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow" aria-pressed="false"></button>
+        </div>
+        <div class="detailbox"><label for="thresholdRange" data-t="thresholdLabel"></label><input id="thresholdRange" type="range" min="10" max="240" step="5" value="110"></div>
+        <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false"><span class="privacy-check" id="privacyMark"></span><span class="privacy-label" data-t="privacyConsent"></span></button>
+        <p id="sendError" class="panel" role="alert" hidden></p>
+        <button type="button" class="btn ok big flow-cta" id="btnPrint" data-new="order" disabled></button>
+      </div>
     </div>
   </div>
 </section>
@@ -518,7 +517,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
     <span id="checkoutCodeHint" hidden></span><p id="checkoutCode" class="pickup-code" aria-live="polite"></p>
     <p class="sub" id="doneGuide" data-v="sentNext"></p>
     <button class="btn ghost" id="btnDoneNow" data-t="finish">Finalizar</button>
-    <div class="screen2-banner" data-t="goToScreen2">👉 DIRÍGETE A LA PANTALLA 2</div>
+    <p class="celebrate" aria-hidden="true">🎈 ✨ 🐿️ ✨ 🎈</p>
   </div>
 </section>
 
@@ -576,8 +575,8 @@ const V_ROWS={
  ua:["2 / 5 · Колір","Обери колір","Вісім кольорів для твоєї печатки Каміно.","3 / 5 · Дизайн","Обери дизайн","Чотири способи згадати своє Каміно.","4 / 5 · Твоя печатка","Ось твоя печатка","Коли забереш її?","Далі","5 / 5 · Підтвердження","Останній крок","Погодься на обробку даних, щоб надіслати печатку до оформлення.","Надіслати до оформлення","Час вичерпано","Печатку не надіслано. Можна почати знову.","Не вдалося надіслати. Перевір з’єднання і спробуй знову.","Спробувати зі зразком фото","Демонстрація: замовлення не надіслано.","На екрані 2 обери печатки та їх кількість."]
 };
 const V=(key)=>(V_ROWS[LANG]||V_ROWS.es)[V_KEYS.indexOf(key)]||key;
-const DECISIONS=new Set(["s2","sDesign","sReview","sConsent"]);
-let aiController=null,cameraEpoch=0,qrEpoch=0;
+const DECISIONS=new Set(["s2","sReview"]);
+let aiController=null,cameraEpoch=0,qrEpoch=0,designTimer=null; const AI_CACHE=new Map();
 
 
 const I18N = {
@@ -703,6 +702,18 @@ const I18N = {
 };
 let LANG = CONFIG.DEFAULT_LANG;
 const T = k => (I18N[LANG] && I18N[LANG][k]) || I18N.es[k] || k;
+const NEW_KEYS="personalize color design final quantity wait waitPending startProcessing order received pricePending".split(" ");
+const NEW_ROWS={
+es:["Personaliza tu sello","Color","Diseño","Tu sello, listo para pedir","Cantidad","Tiempo de espera","Por confirmar en mostrador","Acepto el uso de mi foto para generar mi sello","Pedido con obligación de pago","Pedido recibido. Paga y recoge en el mostrador.","Precio de prueba: pendiente de confirmar"],
+gb:["Personalise your stamp","Colour","Design","Your stamp, ready to order","Quantity","Waiting time","To be confirmed at the counter","I agree to use my photo to create my stamp","Order with obligation to pay","Order received. Pay and collect at the counter.","Test price: pending confirmation"],
+de:["Gestalte deinen Stempel","Farbe","Design","Dein fertiger Stempel","Anzahl","Wartezeit","Wird am Stand bestätigt","Ich stimme der Verarbeitung meines Fotos zur Erstellung des Stempels zu","Zahlungspflichtig bestellen","Bestellung erhalten. Bezahle und hole deinen Stempel am Stand ab.","Testpreis: noch nicht bestätigt"],
+fr:["Personnalise ton timbre","Couleur","Motif","Ton timbre prêt à commander","Quantité","Temps d’attente","À confirmer au comptoir","J’accepte l’utilisation de ma photo pour créer mon timbre","Commander avec obligation de paiement","Commande reçue. Paie et récupère ton timbre au comptoir.","Prix de test : à confirmer"],
+pt:["Personaliza o teu selo","Cor","Design","O teu selo pronto a encomendar","Quantidade","Tempo de espera","A confirmar no balcão","Aceito a utilização da minha foto para criar o selo","Encomendar com obrigação de pagamento","Pedido recebido. Paga e recolhe o selo no balcão.","Preço de teste: por confirmar"],
+cn:["定制你的印章","颜色","图案","你的印章，准备下单","数量","等待时间","请在柜台确认","我同意使用照片制作印章","下单并承担付款义务","订单已收到，请到柜台付款领取。","测试价格：待确认"],
+ua:["Налаштуй свою печатку","Колір","Дизайн","Твоя печатка готова до замовлення","Кількість","Час очікування","Уточни біля стійки","Погоджуюся на використання фото для створення печатки","Замовити із зобов’язанням оплатити","Замовлення прийнято. Оплати й забери печатку біля стійки.","Тестова ціна: потребує підтвердження"]};
+const N=k=>(NEW_ROWS[LANG]||NEW_ROWS.es)[NEW_KEYS.indexOf(k)]||k;
+const PRICES={1:400,2:800,3:1100,4:1400,5:1800};
+const APPROVED_PRICES=new Set([1,2,3,4,5]);
 
 function getFrameMetrics(frameIdx){
   const f = CONFIG.FRAMES[frameIdx] || CONFIG.FRAMES[0] || {};
@@ -720,8 +731,10 @@ function setLang(l){
   const els=document.querySelectorAll('[data-t]');
   for(let i=0;i<els.length;i++) els[i].textContent=T(els[i].getAttribute('data-t'));
   document.querySelectorAll("[data-v]").forEach(el=>{el.textContent=V(el.dataset.v);});
+  document.querySelectorAll("[data-new]").forEach(el=>{el.textContent=N(el.dataset.new);});
   buildCards();
   updateCards();
+  updateQuantity();
 }
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', function(ev){ ev.stopPropagation(); setLang(this.dataset.lang); });
@@ -730,7 +743,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 const S  = { frame: CONFIG.DEFAULT_FRAME_INDEX, date: todayISO(), aiImage: null, color: CONFIG.INK_COLOR,
              location: "", threshold: CONFIG.LINE_THRESHOLD,
              qty: 1, price: 4, pickup: "HOY", canal: "LIVE",
-             rawPhoto:null, draftId:null, material:0, deadline:0, screen:null, printing:false, privacyAccepted:false };
+             rawPhoto:null, draftId:null, material:0, deadline:0, screen:null, printing:false, privacyAccepted:false,processingAccepted:false,orderPayload:null };
 const timers = { selfie:null, edit:null, done:null };
 
 function todayISO(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
@@ -770,7 +783,7 @@ function setPrivacyAccepted(val){
 function updatePrintButtonState(){
   const time=Date.now()<S.deadline;
   $('toConsent').disabled=!S.aiImage||!time;
-  $('btnPrint').disabled=!S.aiImage||!S.privacyAccepted||S.printing||!time;
+  $('btnPrint').disabled=!S.aiImage||!S.privacyAccepted||S.printing||!time||(!DEMO&&!APPROVED_PRICES.has(S.qty));
 }
 
 function beginDecisions(data){
@@ -794,7 +807,7 @@ function applyMaterial(idx){
   S.color=surface;
   document.documentElement.style.setProperty('--surface',surface);
   document.documentElement.style.setProperty('--etch',etch);
-  $('activeMaterial').textContent=MATERIALS[idx][0];
+
   document.querySelectorAll('.swatch-card').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===idx)));
 }
 function runCountdown(key, seconds, numEl, barEl, boxEl, onEnd){
@@ -959,23 +972,21 @@ function go(id){
   if(!DECISIONS.has(id)){clearTimer('edit');abortAI();}
   if(id==='s0'||id==='sExpired')resetSession();
   if(id==='s1a')enterSelfie();
-  if(id==='sDesign')updateCards();
-  if(id==='sReview'){
-    drawPreview();updatePrintButtonState();
-    if(!S.aiImage&&!aiController)requestAI();
-  }
-  if(id==='sConsent'){
-    $('confirmSummary').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key)+' · '+T(S.pickup==='MANANA'?'pickupTomorrow':'pickupNow');
-    $('sendError').hidden=true;setPrivacyAccepted(false);
-  }
-  if(id==='s3')timers.done=setTimeout(()=>go('s0'),CONFIG.DONE_TIMEOUT*1000);
+  if(id==='s2'){updateCards();drawPreview();updatePrintButtonState();}
+  if(id==='sReview'){ $('confirmSummary').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);$('sendError').hidden=true;setPrivacyAccepted(false);drawPreview();updateQuantity();}
+  if(id==='s3'){celebrateSuccess();timers.done=setTimeout(()=>go('s0'),CONFIG.DONE_TIMEOUT*1000);}
+}
+function celebrateSuccess(){
+  const fall=$('fall3');fall.replaceChildren();
+  const colors=['#efc76a','#f7f0d7','#3cb987','#d04c50'];
+  for(let i=0;i<36;i++){const bit=document.createElement('span');bit.className='victory-bit';bit.style.setProperty('--x',(i*37%100)+'%');bit.style.setProperty('--c',colors[i%4]);bit.style.setProperty('--delay',(i%12)*0.14+'s');bit.style.setProperty('--drift',((i%7)-3)*20+'px');fall.append(bit);}
 }
 function resetSession(){
-  abortAI();S.aiImage=null;S.rawPhoto=null;S.draftId=null;S.aiAttempt=0;S.printing=false;S.deadline=0;
+  abortAI();clearTimeout(designTimer);AI_CACHE.clear();S.processingAccepted=false;S.orderPayload=null;S.aiImage=null;S.rawPhoto=null;S.draftId=null;$('allowProcessing').hidden=false;$('backReview').disabled=false;S.aiAttempt=0;S.printing=false;S.deadline=0;
   S.frame=CONFIG.DEFAULT_FRAME_INDEX;S.date=todayISO();S.qty=1;S.price=4;S.pickup="HOY";S.canal="LIVE";
   S.location="";S.threshold=CONFIG.LINE_THRESHOLD;$('thresholdRange').value=S.threshold;
-  applyMaterial(0);setPrivacyAccepted(false);
-  document.querySelectorAll('.swatch-card').forEach(b=>b.setAttribute('aria-pressed','false'));
+  applyMaterial(0);setPrivacyAccepted(false);updateQuantity();
+
   document.querySelectorAll('.pickup-btn').forEach(b=>{
     const yes=b.dataset.pickup==="HOY";b.classList.toggle('sel',yes);b.setAttribute('aria-pressed',String(yes));
   });
@@ -1039,10 +1050,11 @@ function samplePhoto(){
   return c.toDataURL('image/png');
 }
 async function requestAI(){
-  if(!S.rawPhoto||!canDecide()||S.screen!=='sReview')return;
+  if(!S.rawPhoto||!S.processingAccepted||!canDecide()||S.screen!=='s2')return;
   abortAI();
   const controller=new AbortController();aiController=controller;
   const frame=S.frame, raw=S.rawPhoto, date=S.date;
+  if(AI_CACHE.has(frame)){S.aiImage=AI_CACHE.get(frame);$('aiBadge').hidden=true;drawPreview();updatePrintButtonState();return;}
   S.aiImage=null;drawPreview();updatePrintButtonState();$('aiError').hidden=true;$('aiBadge').hidden=false;
   const isCurrent=()=>aiController===controller&&S.rawPhoto===raw&&frame===S.frame&&Date.now()<S.deadline;
   try{
@@ -1065,7 +1077,7 @@ async function requestAI(){
         const img=url&&await loadImage(url);
         if(!img)throw Error('Missing image');
         if(!isCurrent())return;
-        S.aiImage=img;$('aiBadge').hidden=true;drawPreview();updatePrintButtonState();return;
+        AI_CACHE.set(frame,img);S.aiImage=img;$('aiBadge').hidden=true;drawPreview();updatePrintButtonState();return;
       }catch(err){
         if(!isCurrent())return;
         if(n===CONFIG.AI_MAX_ATTEMPTS){$('aiBadge').hidden=true;$('aiError').hidden=false;}
@@ -1080,7 +1092,7 @@ function buildSwatches(){
     const chip=document.createElement('span');chip.className='swatch';chip.style.setProperty('--chip',m[1]);chip.setAttribute('aria-hidden','true');
     chip.innerHTML="<svg viewBox=\"0 0 96 96\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"48\" cy=\"48\" r=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><circle cx=\"48\" cy=\"48\" r=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".7\" stroke-dasharray=\"1 2\"/><path fill=\"currentColor\" d=\"M22 75c4-5 12-10 19-13l2-7c-5-3-7-8-7-13-3-2-5-5-4-10-2-8 5-15 12-17 10-4 20 0 23 10 2 4 2 7 1 11l6 9c1 2-1 3-4 3l-1 5 1 2-2 2c1 5-3 7-10 7l1 5 14 9-5 4c-15 8-34 7-46-7Z\"/><g fill=\"none\" stroke=\"var(--swatch-face,#d4b089)\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path stroke-width=\"1.4\" d=\"M56 27c4-3 8-3 10-2m-11 9c4-1 7-1 9 1m-21 7c-3-4 1-8 4-5 1 2-2 4-1 7m10 11c2 4 5 6 10 6m-20 1c1 5 5 8 9 9m-17-1c4 2 7 6 8 9m15-31 6 2\"/><path stroke-width=\".8\" d=\"m27 76 8-5m-6 7 9-5m-6 7 9-4m-6 6 8-3m-7-45c1-8 5-13 11-16m-8 14c2-7 7-12 13-14m-8 12c3-5 8-8 13-9m-4 34c2 2 4 4 6 5\"/><path stroke-width=\"1.7\" d=\"m61 38 2 0\"/></g><path fill=\"currentColor\" d=\"m20 45 2 4 4 2-4 2-2 4-2-4-4-2 4-2zm58-15 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z\"/></svg>";
     const name=document.createElement('span');name.className='card-name';name.textContent=m[0];
-    b.append(chip,name);b.onclick=()=>{if(canDecide()){applyMaterial(i);go('sDesign');}};box.append(b);
+    b.append(chip,name);b.onclick=()=>{if(canDecide()&&!S.orderPayload){applyMaterial(i);updateCards();drawPreview();}};box.append(b);
   });
 }
 function buildCards(){
@@ -1090,9 +1102,10 @@ function buildCards(){
     const c=document.createElement('canvas');c.width=c.height=260;c.setAttribute('aria-hidden','true');
     const nm=document.createElement('span');nm.className='card-name';nm.textContent=T(f.key);b.append(c,nm);
     b.onclick=()=>{
-      if(!canDecide())return;
-      if(S.frame!==i){abortAI();S.aiImage=null;}$('aiError').hidden=true;
-      S.frame=i;go('sReview');
+      if(!canDecide()||S.orderPayload||S.frame===i)return;
+      abortAI();clearTimeout(designTimer);S.aiImage=AI_CACHE.get(i)||null;$('aiError').hidden=true;
+      S.frame=i;updateCards();drawPreview();updatePrintButtonState();
+      if(S.processingAccepted){$('aiBadge').hidden=!!S.aiImage;if(!S.aiImage)designTimer=setTimeout(requestAI,300);}
     };box.append(b);
   });
 }
@@ -1105,18 +1118,32 @@ function updateCards(){
 }
 function drawPreview(){
   const c=$('stampCanvas'),m=MATERIALS[S.material];
+  const prep=$('prepCanvas');
+  renderStamp(prep.getContext('2d'),prep.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:m[2]});
   c.hidden=!S.aiImage;
   if(S.aiImage)renderStamp(c.getContext('2d'),c.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:m[2]});
 }
 document.querySelectorAll('.pickup-btn').forEach(b=>b.addEventListener('click',()=>{
-  if(!canDecide())return;
+  if(!canDecide()||S.orderPayload)return;
   S.pickup=b.dataset.pickup;
   document.querySelectorAll('.pickup-btn').forEach(btn=>{
     const yes=btn===b;btn.classList.toggle('sel',yes);btn.setAttribute('aria-pressed',String(yes));
   });
 }));
 $('privacyBtn').addEventListener('click',()=>{if(canDecide()&&!S.printing)setPrivacyAccepted(!S.privacyAccepted);});
-$('thresholdRange').addEventListener('input',e=>{if(canDecide()){S.threshold=Number(e.target.value);drawPreview();}});
+$('thresholdRange').addEventListener('input',e=>{if(canDecide()&&!S.orderPayload){S.threshold=Number(e.target.value);drawPreview();}});
+function updateQuantity(){
+  S.price=PRICES[S.qty];
+  $('quantity').textContent=String(S.qty);
+  $('orderTotal').textContent=(S.price/100).toFixed(2).replace('.',',')+' €';
+  $('priceNote').hidden=APPROVED_PRICES.has(S.qty);
+  $('minusQty').disabled=S.qty<=1||S.printing||!!S.orderPayload;
+  $('plusQty').disabled=S.qty>=5||S.printing||!!S.orderPayload;
+  updatePrintButtonState();
+}
+$('minusQty').onclick=()=>{if(canDecide()&&!S.orderPayload&&S.qty>1){S.qty--;updateQuantity();}};
+$('plusQty').onclick=()=>{if(canDecide()&&!S.orderPayload&&S.qty<5){S.qty++;updateQuantity();}};
+$('allowProcessing').onclick=()=>{if(canDecide()&&!S.processingAccepted){S.processingAccepted=true;$('allowProcessing').hidden=true;requestAI();}};
 function exportJpegBlob(){
   return new Promise(resolve => {
     const N=CONFIG.EXPORT_SIZE, c=document.createElement('canvas'); c.width=c.height=N;
@@ -1137,45 +1164,42 @@ function asDataURL(blob){
 }
 
 async function sendToLocalCheckout(){
-  if(DEMO)return '';
-  const blob=await exportJpegBlob();
-  if(!blob)throw Error("Missing export");
-  const encoded=await asDataURL(blob);
-  if(typeof encoded!=='string'||!encoded.startsWith('data:image/jpeg;base64,'))throw Error('Invalid JPG');
-  // Keep the same draft ID if the browser did not receive the first response.
-  if(!S.draftId)S.draftId='STP-'+crypto.randomUUID();
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
+  if(DEMO)return "DEMO";
+  if(!S.orderPayload){
+    const blob=await exportJpegBlob();if(!blob)throw Error("Missing export");
+    const encoded=await asDataURL(blob);
+    if(typeof encoded!=='string'||!encoded.startsWith('data:image/jpeg;base64,'))throw Error('Invalid JPG');
+    if(!S.draftId)S.draftId='STP-'+crypto.randomUUID();
+    S.orderPayload={stamp_id:S.draftId,source:S.canal==='QUEUE'?'qr':'live',ext:'jpg',image_base64:encoded,color:MATERIALS[S.material][0],recogida:S.pickup,estilo:CONFIG.FRAMES[S.frame].file,copies:S.qty,total_cents:S.price,privacy_accepted:true};
+  }
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
-    const res=await fetch(CONFIG.CHECKOUT_URL,{
-      method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
-      targetAddressSpace:'loopback',signal:controller.signal,
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({stamp_id:S.draftId,source:S.canal==='QUEUE'?'qr':'live',ext:'jpg',image_base64:encoded,color:MATERIALS[S.material][0],recogida:S.pickup,estilo:CONFIG.FRAMES[S.frame].file})
+    const res=await fetch(CONFIG.CHECKOUT_URL.replace('/api/nuevo-sello','/api/pedido-kiosco'),{
+      method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',targetAddressSpace:'loopback',
+      signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(S.orderPayload)
     });
-    if(!res.ok)throw Error('Checkout HTTP '+res.status);
+    if(!res.ok)throw Error('Order HTTP '+res.status);
     const saved=await res.json();
-    if(saved.ok!==true||saved.stamp_id!==S.draftId||!/^(?:[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}|(?!000)[0-9]{3})$/.test(saved.checkout_code||''))throw Error('Draft not confirmed');
-    return saved.checkout_code;
+    if(saved.ok!==true||saved.stamp_id!==S.draftId||typeof saved.order_id!=='string')throw Error('Not confirmed');
+    return saved.order_id;
   }finally{clearTimeout(timeout);}
 }
 async function doPrint(){
-  if(S.screen!=='sConsent'||S.printing||!S.aiImage||!S.privacyAccepted||!canDecide())return;
-  S.printing=true;updatePrintButtonState();$('sendError').hidden=true;$('backReview').disabled=true;
+  if(S.screen!=='sReview'||S.printing||!S.aiImage||!S.privacyAccepted||!canDecide()||(!DEMO&&!APPROVED_PRICES.has(S.qty)))return;
+  S.printing=true;updateQuantity();$('sendError').hidden=true;$('backReview').disabled=true;
   try{
-    $('doneSummaryText').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key);
+    const ref=await sendToLocalCheckout();
+    $('doneSummaryText').textContent=MATERIALS[S.material][0]+' · '+T(CONFIG.FRAMES[S.frame].key)+' · '+S.qty+' × · '+(S.price/100)+' €';
     $('doneSummaryPickup').textContent=T(S.pickup==='MANANA'?'pickupTomorrow':'pickupNow');
-    const code=await sendToLocalCheckout();
-    $('checkoutCode').textContent=code.length===6?code.slice(0,3)+'-'+code.slice(3):code;
-    $('checkoutCode').hidden=!code;const receiptLabels={es:'Código para la pantalla 2',gb:'Code for screen 2',de:'Code für Bildschirm 2',fr:'Code pour l’écran 2',pt:'Código para o ecrã 2',cn:'2号屏幕取件码',ua:'Код для екрана 2'}; $('checkoutCodeHint').textContent=receiptLabels[LANG]||receiptLabels.es; $('checkoutCodeHint').hidden=!code;
-    $('doneGuide').textContent=V(DEMO?'demoDone':'sentNext');
-    $('s3').querySelector('.screen2-banner').hidden=DEMO;
+    $('checkoutCode').textContent=ref;$('checkoutCode').hidden=DEMO;
+    $('checkoutCodeHint').hidden=true;
+    $('doneGuide').textContent=DEMO?V('demoDone'):N('received');
     go('s3');
   }catch(error){
     S.printing=false;
     if(Date.now()>=S.deadline)go('sExpired');
-    else{$('sendError').textContent=V('sendFail');$('sendError').hidden=false;updatePrintButtonState();}
-  }finally{$('backReview').disabled=false;S.printing=false;}
+    else{$('sendError').textContent=V('sendFail');$('sendError').hidden=false;updateQuantity();}
+  }finally{$('backReview').disabled=!!S.orderPayload;S.printing=false;}
 }
 
 /* Vídeos promocionales */
@@ -1248,13 +1272,11 @@ $('btnCancel2').addEventListener('click', function(){ go('s0'); });
 $('btnRetryAi').addEventListener('click',requestAI);
 $('btnPrint').addEventListener('click',doPrint);
 $('btnDoneNow').addEventListener('click',()=>go('s0'));
-$('backColor').addEventListener('click',()=>{if(canDecide())go('s2');});
-$('backDesign').addEventListener('click',()=>{if(canDecide()){abortAI();go('sDesign');}});
-$('toConsent').addEventListener('click',()=>{if(canDecide()&&S.aiImage)go('sConsent');});
-$('backReview').addEventListener('click',()=>{if(canDecide()&&!S.printing)go('sReview');});
+$('toConsent').addEventListener('click',()=>{if(canDecide()&&S.aiImage)go('sReview');});
+$('backReview').addEventListener('click',()=>{if(canDecide()&&!S.printing&&!S.orderPayload)go('s2');});
 $('restartExpired').addEventListener('click',()=>go('s0'));
 if(DEMO){
-  $('buildTag').textContent='KIOSK v7.1 · DEMO';
+  $('buildTag').textContent='KIOSK v8 · DEMO';
   for(const [id,parent] of [['demoPhoto','s1'],['demoQR','s1b']]){
     const b=document.createElement('button');b.type='button';b.id=id;b.className='btn ghost sm';b.dataset.v='demoPhoto';
     b.onclick=()=>beginDecisions(samplePhoto());$(parent).querySelector('.stage0').append(b);
@@ -1266,7 +1288,7 @@ if(DEMO){
   document.documentElement.style.setProperty('--ink', CONFIG.INK_COLOR);
   buildSwatches();setLang(CONFIG.DEFAULT_LANG);go('s0');
   if(promoVideoEl){currentVideoIdx=0;playNextPromoVideo();}
-  preloadFrames().then(()=>{if(S.screen==='sDesign')updateCards();if(S.screen==='sReview')drawPreview();if(S.screen==='s1a')drawOverlay();}).catch(()=>{});
+  preloadFrames().then(()=>{if(S.screen==='s2')updateCards();if(DECISIONS.has(S.screen))drawPreview();if(S.screen==='s1a')drawOverlay();}).catch(()=>{});
   setTimeout(sizeStages,60);
 })();
 </script>
