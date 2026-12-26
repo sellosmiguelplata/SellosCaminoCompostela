@@ -1123,9 +1123,9 @@ function updateCards(){
 function drawPreview(){
   const c=$('stampCanvas'),m=MATERIALS[S.material];
   const prep=$('prepCanvas');
-  renderStamp(prep.getContext('2d'),prep.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:'#ffffff',ink:m[1]});
+  renderStamp(prep.getContext('2d'),prep.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:'#000000'});
   c.hidden=!S.aiImage;
-  if(S.aiImage)renderStamp(c.getContext('2d'),c.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:'#ffffff',ink:m[1]});
+  if(S.aiImage)renderStamp(c.getContext('2d'),c.width,{frame:S.frame,photo:S.aiImage,date:S.date,surface:m[1],ink:'#000000'});
 }
 document.querySelectorAll('.pickup-btn').forEach(b=>b.addEventListener('click',()=>{
   if(!canDecide()||S.orderPayload)return;
