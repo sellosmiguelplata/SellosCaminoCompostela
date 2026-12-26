@@ -530,15 +530,15 @@ const CONFIG = {
   CHECKOUT_URL     : "http://127.0.0.1:5000/api/nuevo-sello",
   INK_COLOR  : "#8a2222",
   FRAMES: [
-    { file:"marco1.jpg", key:"opt1", photoRadius:168, photoOffsetY:-6 },
-    { file:"marco2.jpg", key:"opt2", photoRadius:168, photoOffsetY:-6 },
-    { file:"marco3.jpg", key:"opt3", photoRadius:168, photoOffsetY:-6 },
-    { file:"marco4.jpg", key:"opt4", photoRadius:168, photoOffsetY:-6 }
+    { file:"marco1.jpg", key:"opt1", photoRadius:169, photoOffsetY:-20, geom:[625,599.5,343.5,591] },
+    { file:"marco2.jpg", key:"opt2", photoRadius:169, photoOffsetY:-20, geom:[626,594,319.14,689] },
+    { file:"marco3.jpg", key:"opt3", photoRadius:169, photoOffsetY:-20, geom:[626,603,291.24,574] },
+    { file:"marco4.jpg", key:"opt4", photoRadius:169, photoOffsetY:-20, geom:[622.5,601,342.5,588] }
   ],
   DEFAULT_FRAME_INDEX: 0,
-  PHOTO_RADIUS     : 168,
+  PHOTO_RADIUS     : 169,
   PHOTO_SCALE      : 1.00,
-  PHOTO_OFFSET_Y   : -6,
+  PHOTO_OFFSET_Y   : -20,
   LINE_THRESHOLD   : 110,
   FRAME_THRESHOLD  : 120,
   FONT_TOP         : 40,
@@ -844,27 +844,54 @@ function loadImage(src){
     im.src=src;
   });
 }
-function recolourFrame(img, colorHex){
-  const N = 1200, c = document.createElement('canvas'); c.width=c.height=N;
-  const x = c.getContext('2d', {willReadFrequently:true});
+// Keep the original artwork files unchanged. Lay out every frame in the same
+// circular portrait opening and outer footprint when composing the website preview/export.
+function recolourFrame(img, colorHex, geom){
+  const N=1200, c=document.createElement('canvas');c.width=c.height=N;
+  const x=c.getContext('2d',{willReadFrequently:true});
   x.drawImage(img,0,0,N,N);
-  const ink = hexToRgb(colorHex);
+  const ink=hexToRgb(colorHex);
   try{
-    const d = x.getImageData(0,0,N,N), px = d.data;
-    for(let i=0;i<px.length;i+=4){
-      const avg = px[i]*0.299 + px[i+1]*0.587 + px[i+2]*0.114;
-      if(avg < CONFIG.FRAME_THRESHOLD && px[i+3] > 50){
-        px[i]=ink.r; px[i+1]=ink.g; px[i+2]=ink.b; px[i+3]=255;
-      } else px[i+3]=0;
+    const source=x.getImageData(0,0,N,N), d=x.getImageData(0,0,N,N);
+    const src=source.data, dst=d.data;
+    if(src.length!==N*N*4||dst.length!==N*N*4)throw Error("Invalid frame pixels");
+    const [sx,sy,ri,ro]=geom.map(v=>v*N/1254);
+    // Common center (300,280), aperture radius 171 and maximum ring radius 252 in 600 units.
+    const cx=N/2,cy=N*280/600,inner=N*171/600,outer=N*252/600;
+    // The ribbon frame has protruding corners. Use a gentle angular correction
+    // so its main circle is not visibly smaller than the other three frames.
+    let ribbonOuter=null;
+    if(geom[3]>650){
+      const maxByAngle=new Float64Array(360);
+      for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){
+        const j=(y*N+xx)*4;
+        if(src[j+3]<=50||src[j]*.299+src[j+1]*.587+src[j+2]*.114>=CONFIG.FRAME_THRESHOLD)continue;
+        const dx=xx-sx,dy=y-sy,bin=Math.floor((Math.atan2(dy,dx)+Math.PI)*180/Math.PI)%360;
+        maxByAngle[bin]=Math.max(maxByAngle[bin],Math.hypot(dx,dy));
+      }
+      ribbonOuter=Array.from(maxByAngle,(_,i)=>{
+        let local=ri;
+        for(let d=-4;d<=4;d++)local=Math.max(local,maxByAngle[(i+d+360)%360]);
+        return .25*ro+.75*Math.min(ro,local+2);
+      });
+    }
+    for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){
+      const i=(y*N+xx)*4,dx=xx-cx,dy=y-cy,r=Math.hypot(dx,dy);
+      dst[i+3]=0;
+      if(r<inner||r>outer)continue;
+      const bin=ribbonOuter?Math.floor((Math.atan2(dy,dx)+Math.PI)*180/Math.PI)%360:0;
+      const edge=ribbonOuter?ribbonOuter[bin]:ro;
+      const sr=ri+(r-inner)*(edge-ri)/(outer-inner);
+      const ox=Math.round(sx+dx*sr/r),oy=Math.round(sy+dy*sr/r);
+      if(ox<0||ox>=N||oy<0||oy>=N)continue;
+      const j=(oy*N+ox)*4,avg=src[j]*.299+src[j+1]*.587+src[j+2]*.114;
+      if(avg<CONFIG.FRAME_THRESHOLD&&src[j+3]>50){
+        dst[i]=ink.r;dst[i+1]=ink.g;dst[i+2]=ink.b;dst[i+3]=255;
+      }
     }
     x.putImageData(d,0,0);
-    x.globalCompositeOperation = 'destination-in';
-    x.beginPath();
-    x.arc(N/2, N/2, (N/2) - 4, 0, Math.PI*2);
-    x.fill();
-    x.globalCompositeOperation = 'source-over';
-    return {canvas:c, tainted:false};
-  }catch(e){ return {canvas:c, tainted:true}; }
+    return {canvas:c,tainted:false};
+  }catch(e){return {canvas:null,tainted:true};}
 }
 async function preloadFrames(){
   await Promise.all(CONFIG.FRAMES.map(async(f,i)=>{
@@ -875,7 +902,7 @@ async function preloadFrames(){
 }
 function rebuildFrameCacheColor(i) {
   if(!FRAME_CACHE[i] || !FRAME_CACHE[i].rawImage) return;
-  const r = recolourFrame(FRAME_CACHE[i].rawImage, "#222222");
+  const r = recolourFrame(FRAME_CACHE[i].rawImage, "#222222", CONFIG.FRAMES[i].geom);
   FRAME_CACHE[i].canvas = r.canvas; FRAME_CACHE[i].tainted = r.tainted;
 }
 function renderStamp(ctx, size, opts){
@@ -902,8 +929,12 @@ function renderStamp(ctx, size, opts){
     }
   } else { drawVectorBorder(ctx,size,o.frame,o.ink); }
   ctx.fillStyle=o.ink;
-  curvedText(ctx, S.location, cx, cy, CONFIG.RADIUS_TOP*k, -Math.PI/2, CONFIG.FONT_TOP*k, false);
-  curvedText(ctx, isoToPretty(o.date), cx, cy, CONFIG.RADIUS_DATE*k, Math.PI/2, CONFIG.FONT_DATE*k, true);
+  // Reserve a real bottom margin inside the circular leather; the old curved date clipped.
+  ctx.save();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold '+(26*k)+'px Arial, sans-serif';
+  ctx.fillText(isoToPretty(o.date),cx,565*k);
+  ctx.restore();
 }
 function drawPhotoInk(ctx, size, img, frameIdx, inkHex){
   const m = getFrameMetrics(frameIdx);
@@ -928,9 +959,9 @@ function drawPhotoInk(ctx, size, img, frameIdx, inkHex){
 }
 function drawVectorBorder(ctx, size, frameIdx, ink){
   const m = getFrameMetrics(frameIdx);
-  const k=size/600, cx=size/2, cy=size/2;
+  const k=size/600, cx=size/2, cy=280*k;
   ctx.save(); ctx.strokeStyle=ink; ctx.fillStyle=ink;
-  [[282,6],[274,2],[m.radius+2,4]].forEach(function(p){
+  [[252,6],[244,2],[m.radius+2,4]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
   });
   ctx.restore();
