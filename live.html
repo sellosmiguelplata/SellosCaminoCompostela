@@ -506,7 +506,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 <section id="sExpired" class="screen">
   <div class="stage0"><h1 data-v="expiredTitle"></h1><p class="sub" data-v="expiredSub"></p><button class="btn big" id="restartExpired" data-t="startAgain"></button></div>
 </section>
-<div class="timer decision-clock" id="timer2" hidden aria-label="60 segundos"><div class="num" id="cd2">60</div><div class="bar"><i id="bar2"></i></div><div class="lab" data-t="tmrEdit"></div></div>
+<div class="timer decision-clock" id="timer2" hidden aria-label="2 minutos"><div class="num" id="cd2">2:00</div><div class="bar"><i id="bar2"></i></div><div class="lab" data-t="tmrEdit"></div></div>
 <!-- SCREEN 3 : DONE -->
 <section id="s3" class="screen">
   <div class="fall" id="fall3"></div>
@@ -546,7 +546,7 @@ const CONFIG = {
   RADIUS_TOP       : 268,
   RADIUS_DATE      : 295,
   SELFIE_COUNTDOWN : 10,
-  EDIT_COUNTDOWN   : 60,
+  EDIT_COUNTDOWN   : 120,
   DONE_TIMEOUT     : 25,
   IDLE_TIMEOUT     : 90,
   AI_TIMEOUT       : 30,
@@ -823,7 +823,7 @@ function runCountdown(key, seconds, numEl, barEl, boxEl, onEnd){
   const paint = () => {
     const left = Math.max(0, end - Date.now());
     const secs = Math.ceil(left/1000);
-    if(numEl) numEl.textContent = secs;
+    if(numEl) numEl.textContent = key==='edit' ? Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0') : secs;
     if(barEl) barEl.style.width = (left/total*100)+'%';
     if(boxEl) boxEl.classList.toggle('warn', secs<=5);
     return left;
@@ -934,13 +934,27 @@ function renderStamp(ctx, size, opts){
       ctx.drawImage(t,0,0);
     }
   } else { drawVectorBorder(ctx,size,o.frame,o.ink); }
-  ctx.fillStyle=o.ink;
-  // Reserve a real bottom margin inside the circular leather; the old curved date clipped.
-  ctx.save();
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='bold '+(26*k)+'px Arial, sans-serif';
-  ctx.fillText(isoToPretty(o.date),cx,565*k);
-  ctx.restore();
+  // The date follows the lower curve of the leather, with the same
+  // reserved space and a legible engraved serif in every frame.
+  const dateText=isoToPretty(o.date).replace(/\//g,' · ');
+  if(dateText){
+    ctx.save();ctx.fillStyle=o.ink;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold '+(22*k)+'px Georgia, "Times New Roman", serif';
+    const chars=Array.from(dateText), spacing=1.5*k, radius=265*k;
+    const widths=chars.map(ch=>ctx.measureText(ch).width);
+    const total=widths.reduce((sum,w)=>sum+w,0)+spacing*(chars.length-1);
+    let cursor=-total/2;
+    chars.forEach((ch,i)=>{
+      const theta=(cursor+widths[i]/2)/radius;
+      ctx.save();
+      ctx.translate(cx+Math.sin(theta)*radius,280*k+Math.cos(theta)*radius);
+      ctx.rotate(-theta);
+      ctx.fillText(ch,0,0);
+      ctx.restore();
+      cursor+=widths[i]+spacing;
+    });
+    ctx.restore();
+  }
 }
 function drawPhotoInk(ctx, size, img, frameIdx, inkHex){
   const m = getFrameMetrics(frameIdx);
