@@ -313,8 +313,8 @@ input[type="range"] { flex: 1; max-width: 180px; }
 .review-controls{padding:clamp(13px,3vw,30px);border:1px solid var(--line);background:#1a1e27;border-radius:24px;min-width:0}
 .review-controls h2{color:var(--gold);font-size:clamp(1rem,2.1vw,1.45rem);margin:0 0 10px}
 .review-controls .pickup-pickers{flex-wrap:wrap}.review-controls .pickup-btn{padding:10px 8px;min-height:48px;min-width:105px}
-.review-controls .detailbox{border:0;background:transparent;padding:10px 0;margin:6px 0 10px;justify-content:flex-start}
-.review-controls .detailbox input{max-width:none;min-width:0;accent-color:var(--gold)}
+.choices-panel .detailbox{border:1px solid var(--line);background:var(--card);max-width:none;padding:9px 12px;margin:0;justify-content:flex-start}
+.choices-panel .detailbox input{max-width:none;min-width:0;accent-color:var(--gold);height:30px;cursor:pointer}
 .flow-cta{width:100%;font-size:clamp(.95rem,2vw,1.22rem);min-height:52px;padding-inline:12px}
 .confirm-card{max-width:630px;width:100%;margin:auto;background:#1a1e27;border:1px solid var(--line);border-radius:24px;padding:clamp(15px,4vw,34px)}
 .confirm-card .privacy-box{width:100%;max-width:none;min-height:66px;margin:12px 0 16px}
@@ -349,7 +349,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
 </head>
 <body>
 
-<div id="buildTag">KIOSK v8.2 · STAMPMYFACE</div>
+<div id="buildTag">KIOSK V28 · STAMPMYFACE</div>
 
 <!-- SCREEN 0 : START -->
 <section id="s0" class="screen">
@@ -474,6 +474,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
       <div class="choices-panel">
         <h2 data-new="color"></h2><div class="swatch-grid" id="colorPickers"></div>
         <h2 data-new="design"></h2><div class="design-grid" id="designCards"></div>
+        <div class="detailbox"><label for="thresholdRange" data-t="thresholdLabel"></label><input id="thresholdRange" type="range" min="10" max="240" step="5" value="110"></div>
         <button class="btn ok big flow-cta" id="toConsent" data-v="continue" disabled></button>
       </div>
     </div>
@@ -495,7 +496,6 @@ input[type="range"] { flex: 1; max-width: 180px; }
           <button type="button" class="pickup-btn sel" data-pickup="HOY" data-t="pickupNow" aria-pressed="true"></button>
           <button type="button" class="pickup-btn" data-pickup="MANANA" data-t="pickupTomorrow" aria-pressed="false"></button>
         </div>
-        <div class="detailbox"><label for="thresholdRange" data-t="thresholdLabel"></label><input id="thresholdRange" type="range" min="10" max="240" step="5" value="110"></div>
         <button type="button" class="privacy-box" id="privacyBtn" aria-pressed="false"><span class="privacy-check" id="privacyMark"></span><span class="privacy-label" data-t="privacyConsent"></span></button>
         <p id="sendError" class="panel" role="alert" hidden></p>
         <button type="button" class="btn ok big flow-cta" id="btnPrint" data-new="order" disabled></button>
@@ -530,15 +530,15 @@ const CONFIG = {
   CHECKOUT_URL     : "http://127.0.0.1:5000/api/nuevo-sello",
   INK_COLOR  : "#8a2222",
   FRAMES: [
-    { file:"marco1.jpg", key:"opt1", photoRadius:169, photoOffsetY:-20, geom:[0.498405, 0.47807, 0.273923, 0.471549] },
-    { file:"marco2.jpg", key:"opt2", photoRadius:169, photoOffsetY:-20, geom:[0.499756, 0.496338, 0.275116, 0.486084] },
-    { file:"marco3.jpg", key:"opt3", photoRadius:169, photoOffsetY:-20, geom:[0.499756, 0.503418, 0.28106, 0.469635] },
-    { file:"marco4.jpg", key:"opt4", photoRadius:169, photoOffsetY:-20, geom:[0.496411, 0.479266, 0.273127, 0.469148] }
+    { file:"marco1.jpg", key:"opt1", photoRadius:144, photoOffsetY:-22, geom:[0.498405, 0.47807, 0.273923, 0.471549] },
+    { file:"marco2.jpg", key:"opt2", photoRadius:144, photoOffsetY:-22, geom:[0.499756, 0.496338, 0.275116, 0.486084] },
+    { file:"marco3.jpg", key:"opt3", photoRadius:144, photoOffsetY:-22, geom:[0.499756, 0.503418, 0.28106, 0.469635] },
+    { file:"marco4.jpg", key:"opt4", photoRadius:144, photoOffsetY:-22, geom:[0.496411, 0.479266, 0.273127, 0.469148] }
   ],
   DEFAULT_FRAME_INDEX: 0,
-  PHOTO_RADIUS     : 169,
+  PHOTO_RADIUS     : 144,
   PHOTO_SCALE      : 1.00,
-  PHOTO_OFFSET_Y   : -20,
+  PHOTO_OFFSET_Y   : -22,
   LINE_THRESHOLD   : 110,
   FRAME_THRESHOLD  : 120,
   FONT_TOP         : 40,
@@ -789,6 +789,7 @@ function setPrivacyAccepted(val){
 function updatePrintButtonState(){
   const time=Date.now()<S.deadline;
   $('toConsent').disabled=!S.aiImage||!time;
+  $('thresholdRange').disabled=!S.aiImage||!time||!!S.orderPayload;
   $('btnPrint').disabled=!S.aiImage||!S.privacyAccepted||S.printing||!time||(!DEMO&&!APPROVED_PRICES.has(S.qty));
 }
 
@@ -856,7 +857,7 @@ function recolourFrame(img, colorHex, geom){
     const src=source.data,dst=d.data;
     if(src.length!==N*N*4||dst.length!==N*N*4)throw Error("Invalid frame pixels");
     const [sx,sy,ri,ro]=geom.map(v=>v*N);
-    const cx=N/2,cy=N*280/600,inner=N*171/600,outer=N*252/600;
+    const cx=N/2,cy=N/2,inner=N*171/600,outer=N*252/600;
     // Measure the first and last ink along every angular slice, rather than
     // using the smallest radius for the entire (slightly irregular) image.
     const bins=720,minR=new Float64Array(bins).fill(Infinity),maxR=new Float64Array(bins);
@@ -934,20 +935,20 @@ function renderStamp(ctx, size, opts){
       ctx.drawImage(t,0,0);
     }
   } else { drawVectorBorder(ctx,size,o.frame,o.ink); }
-  // The date follows the lower curve of the leather, with the same
-  // reserved space and a legible engraved serif in every frame.
+  // Date sits just INSIDE the shared inner ring, above the bottom inscription.
+  // Keep the portrait above this reserved band. No ink beyond the outer frame.
   const dateText=isoToPretty(o.date).replace(/\//g,' · ');
   if(dateText){
     ctx.save();ctx.fillStyle=o.ink;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold '+(22*k)+'px Georgia, "Times New Roman", serif';
-    const chars=Array.from(dateText), spacing=1.5*k, radius=265*k;
+    ctx.font='bold '+(18*k)+'px Georgia, "Times New Roman", serif';
+    const chars=Array.from(dateText), spacing=1*k, radius=152*k;
     const widths=chars.map(ch=>ctx.measureText(ch).width);
     const total=widths.reduce((sum,w)=>sum+w,0)+spacing*(chars.length-1);
     let cursor=-total/2;
     chars.forEach((ch,i)=>{
       const theta=(cursor+widths[i]/2)/radius;
       ctx.save();
-      ctx.translate(cx+Math.sin(theta)*radius,280*k+Math.cos(theta)*radius);
+      ctx.translate(cx+Math.sin(theta)*radius,cy+Math.cos(theta)*radius);
       ctx.rotate(-theta);
       ctx.fillText(ch,0,0);
       ctx.restore();
@@ -963,7 +964,7 @@ function drawPhotoInk(ctx, size, img, frameIdx, inkHex){
   const c = t.getContext('2d',{willReadFrequently:true});
   c.save(); c.beginPath(); c.arc(cx, cy + oy, R, 0, Math.PI*2); c.clip();
   const box = 2*R*CONFIG.PHOTO_SCALE, iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height;
-  const sc = Math.max(box/iw, box/ih), dw = iw*sc, dh = ih*sc;
+  const sc = Math.min(box/iw, box/ih), dw = iw*sc, dh = ih*sc;
   c.drawImage(img, cx-dw/2, cy + oy - dh/2, dw, dh);
   c.restore();
   try{
@@ -979,7 +980,7 @@ function drawPhotoInk(ctx, size, img, frameIdx, inkHex){
 }
 function drawVectorBorder(ctx, size, frameIdx, ink){
   const m = getFrameMetrics(frameIdx);
-  const k=size/600, cx=size/2, cy=280*k;
+  const k=size/600, cx=size/2, cy=size/2;
   ctx.save(); ctx.strokeStyle=ink; ctx.fillStyle=ink;
   [[249,6],[244,2],[172.5,3]].forEach(function(p){
     ctx.lineWidth=p[1]*k; ctx.beginPath(); ctx.arc(cx,cy,p[0]*k,0,Math.PI*2); ctx.stroke();
@@ -1187,7 +1188,7 @@ document.querySelectorAll('.pickup-btn').forEach(b=>b.addEventListener('click',(
   refreshWaitEstimate();
 }));
 $('privacyBtn').addEventListener('click',()=>{if(canDecide()&&!S.printing)setPrivacyAccepted(!S.privacyAccepted);});
-$('thresholdRange').addEventListener('input',e=>{if(canDecide()&&!S.orderPayload){S.threshold=Number(e.target.value);drawPreview();}});
+$('thresholdRange').addEventListener('input',e=>{if(S.screen==='s2'&&canDecide()&&!S.orderPayload){S.threshold=Number(e.target.value);drawPreview();}});
 function stopWaitPolling(){
   ++waitEpoch; if(waitAbort){waitAbort.abort();waitAbort=null;} if(waitPoll){clearInterval(waitPoll);waitPoll=null;}
 }
@@ -1353,7 +1354,7 @@ $('toConsent').addEventListener('click',()=>{if(canDecide()&&S.aiImage)go('sRevi
 $('backReview').addEventListener('click',()=>{if(canDecide()&&!S.printing&&!S.orderPayload)go('s2');});
 $('restartExpired').addEventListener('click',()=>go('s0'));
 if(DEMO){
-  $('buildTag').textContent='KIOSK v8.2 · DEMO';
+  $('buildTag').textContent='KIOSK V28 · DEMO';
   for(const [id,parent] of [['demoPhoto','s1'],['demoQR','s1b']]){
     const b=document.createElement('button');b.type='button';b.id=id;b.className='btn ghost sm';b.dataset.v='demoPhoto';
     b.onclick=()=>beginDecisions(samplePhoto());$(parent).querySelector('.stage0').append(b);
