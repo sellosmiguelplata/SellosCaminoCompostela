@@ -76,7 +76,7 @@ input[type="file"]{display:none;}
     <button type="button" class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
     <button type="button" class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
     <button type="button" class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
-    <button type="button" class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
+    <button type="button" class="lang-btn" data-lang="it" title="Italiano">🇮🇹</button>
   </div>
 
   <h1 id="title">Sello del Peregrino</h1>
@@ -102,7 +102,7 @@ const TEXTS = {
   fr: { title: "Tampon du Pèlerin", sub: "Choisis une photo depuis ta galerie.", pick: "📷 Choisir une photo", sending: "Envoi de la photo...", done: "C'est prêt ! Regarde l'écran.", err: "Erreur d'envoi. Réessaie." },
   pt: { title: "Carimbo do Peregrino", sub: "Escolha a foto da sua galeria.", pick: "📷 Escolher Foto", sending: "Enviando foto...", done: "Pronto! Olhe para a tela.", err: "Erro ao enviar. Tente novamente." },
   cn: { title: "朝圣者印章", sub: "从相册中选择照片。", pick: "📷 选择照片", sending: "正在发送照片...", done: "完成！请查看屏幕。", err: "发送失败，请重试。" },
-  ua: { title: "Печатка паломника", sub: "Виберіть фото з галереї.", pick: "📷 Вибрати фото", sending: "Надсилання фото...", done: "Готово! Погляньте на екран.", err: "Помилка надсилання. Спробуйте ще раз." }
+  it: { title: "Timbro del pellegrino", sub: "Scegli una foto dalla tua galleria.", pick: "📷 Scegli la foto", sending: "Invio della foto...", done: "Fatto! Ora guarda lo schermo.", err: "Errore durante l’invio della foto. Riprova." }
 };
 
 let lang = TEXTS[INIT_LANG] ? INIT_LANG : "es";
@@ -122,6 +122,7 @@ function applyLang(l){
   $("title").textContent = t.title;
   $("subtitle").textContent = t.sub;
   $("btnPick").textContent = t.pick;
+  $("preview").alt = lang === "it" ? "Foto selezionata" : "Foto";
 }
 
 function compressImage(file, maxDim = 1024, quality = 0.85){
