@@ -365,7 +365,7 @@ input[type="range"] { flex: 1; max-width: 180px; }
     <button class="lang-btn" data-lang="fr" title="Français">🇫🇷</button>
     <button class="lang-btn" data-lang="pt" title="Português">🇵🇹</button>
     <button class="lang-btn" data-lang="cn" title="中文">🇨🇳</button>
-    <button class="lang-btn" data-lang="ua" title="Українська">🇺🇦</button>
+    <button class="lang-btn" data-lang="it" title="Italiano">🇮🇹</button>
   </div>
 
   <div class="stage0">
@@ -575,7 +575,7 @@ const V_ROWS={
  fr:["2 / 5 · Couleur","Choisis ta couleur","Huit finitions pour ton tampon du Camino.","3 / 5 · Motif","Choisis ton motif","Quatre façons de te souvenir de ton Camino.","4 / 5 · Ton tampon","Voici ton tampon","Quand veux-tu le récupérer ?","Continuer","5 / 5 · Confirmation","Dernière étape","Accepte le traitement des données pour envoyer ton tampon à la caisse.","Envoyer à la caisse","Temps écoulé","Ton tampon n’a pas été envoyé. Tu peux recommencer.","Envoi impossible. Vérifie la connexion et réessaie.","Essayer avec une photo d’exemple","Mode démo : aucune commande envoyée.","Sur l’écran 2, choisis tes tampons et la quantité."],
  pt:["2 / 5 · Cor","Escolhe a tua cor","Oito acabamentos para o teu carimbo do Caminho.","3 / 5 · Design","Escolhe o teu design","Quatro formas de recordar o teu Caminho.","4 / 5 · O teu carimbo","Assim fica o teu carimbo","Quando vais levantá-lo?","Continuar","5 / 5 · Confirmação","Último passo","Aceita o tratamento dos dados para enviar o carimbo para a caixa.","Enviar para a caixa","O tempo acabou","O carimbo não foi enviado. Podes recomeçar.","Não foi possível enviar. Verifica a ligação e tenta novamente.","Experimentar com uma foto de exemplo","Demonstração: nenhum pedido foi enviado.","No ecrã 2, escolhe os carimbos e as quantidades."],
  cn:["2 / 5 · 颜色","选择颜色","为你的朝圣之路纪念印章选择八种饰面之一。","3 / 5 · 图案","选择图案","四种图案，纪念你的朝圣之路。","4 / 5 · 你的印章","这是你的印章","什么时候领取？","继续","5 / 5 · 确认","最后一步","同意处理个人数据后，即可将印章发送至结账页面。","发送至结账","时间到","印章未发送。你可以重新开始。","发送失败。请检查网络连接后重试。","使用示例照片","演示模式：没有发送订单。","在屏幕 2 选择印章及数量。"],
- ua:["2 / 5 · Колір","Обери колір","Вісім кольорів для твоєї печатки Каміно.","3 / 5 · Дизайн","Обери дизайн","Чотири способи згадати своє Каміно.","4 / 5 · Твоя печатка","Ось твоя печатка","Коли забереш її?","Далі","5 / 5 · Підтвердження","Останній крок","Погодься на обробку даних, щоб надіслати печатку до оформлення.","Надіслати до оформлення","Час вичерпано","Печатку не надіслано. Можна почати знову.","Не вдалося надіслати. Перевір з’єднання і спробуй знову.","Спробувати зі зразком фото","Демонстрація: замовлення не надіслано.","На екрані 2 обери печатки та їх кількість."]
+ it:["2 / 5 · Colore","Scegli il colore","Otto finiture per il tuo timbro del Cammino.","3 / 5 · Design","Scegli il design","Quattro modi per ricordare il tuo Cammino.","4 / 5 · Il tuo timbro","Ecco il tuo timbro","Quando vuoi ritirarlo?","Continua","5 / 5 · Conferma","Ultimo passo","Accetta il trattamento dei dati per inviare il tuo timbro alla cassa.","Invia alla cassa","Tempo scaduto","Il timbro non è stato inviato. Puoi ricominciare.","Invio non riuscito. Controlla la connessione e riprova.","Prova con una foto di esempio","Modalità demo: nessun ordine inviato.","Vai allo schermo 2 per scegliere i timbri e la quantità."]
 };
 const V=(key)=>(V_ROWS[LANG]||V_ROWS.es)[V_KEYS.indexOf(key)]||key;
 const DECISIONS=new Set(["s2","sReview"]);
@@ -685,23 +685,53 @@ const I18N = {
    lblChooseColor:"👉 颜色:", lblChooseStamp:"👉 印章:",
    lblPickup:"🕒 领取:", pickupNow:"⚡ 立即", pickupTomorrow:"📅 明天领取",
    privacyConsent:"我同意处理我的照片以制作印章（数据保护）"},
-  ua:{welcomeTitle:"Печатка паломника",welcomeSub:"Зробіть селфі або скануйте QR.",start:"Почати",
-   step1:"Крок 1 · Фото",choiceTitle:"Як додати фото?",choiceSub:"Зробіть селфі або скануйте QR.",
-   optCamTitle:"Селфі",optCamDesc:"Камера планшета.",
-   optMemTitle:"Сканувати QR",optMemDesc:"Завантажити з мобільного.",
-   step1cam:"Крок 1 · Камера",lookCamera:"Дивіться в камеру",shootNow:"Зробити фото",back:"Назад",cancel:"Скасувати",retry:"Повторити",
-   step1mem:"Крок 1 · Сканувати QR",qrBoxTitle:"📱 Завантажити з мобільного",qrBoxSub:"Скануйте код та оберіть фото.",qrWaiting:"Очікування фото...",
-   step2:"Крок 2 · Печатка",
-   thresholdLabel:"Деталі:",print:"Друкувати",startAgain:"Знову",
-   aiLoading:"Створення печатки…",aiRetrying:"Повтор…",
-   aiErrTitle:"Помилка",aiErrMsg:"Немає відповіді.",
-   tmTitle:"Друкувати?",tmMsg:"Час вийшов.",
-   doneTitle:"Buen Camino!",doneSub:"Підійдіть до стійки для оплати та отримання.",finish:"Завершити",
-   goToScreen2:"👉 ПЕРЕЙДІТЬ НА ЕКРАН 2",
-   opt1:"Печатка 1",opt2:"Печатка 2",opt3:"Печатка 3",opt4:"Печатка 4",
-   lblChooseColor:"👉 Колір:", lblChooseStamp:"👉 Печатка:",
-   lblPickup:"🕒 Отримання:", pickupNow:"⚡ Зараз", pickupTomorrow:"📅 Забрати завтра",
-   privacyConsent:"Я погоджуюся на обробку мого фото для створення печатки (Захист даних)"}
+  it:{welcomeTitle:"Timbro del pellegrino",
+   welcomeSub:"Scatta un selfie e porta con te il tuo timbro sulla credenziale.",
+   start:"Inizia",
+   step1:"Passo 1 · Foto",
+   choiceTitle:"Come vuoi aggiungere la tua foto?",
+   choiceSub:"Scatta un selfie oppure scansiona il codice QR.",
+   optCamTitle:"Scatta un selfie",
+   optCamDesc:"Usa la fotocamera del tablet con il conto alla rovescia.",
+   optMemTitle:"Scansiona il QR",
+   optMemDesc:"Carica la foto scansionando il codice con il tuo telefono.",
+   step1cam:"Passo 1 · Fotocamera",
+   lookCamera:"Guarda la fotocamera",
+   shootNow:"Scatta la foto ora",
+   back:"Indietro",
+   cancel:"Annulla",
+   retry:"Riprova",
+   step1mem:"Passo 1 · Scansiona il QR",
+   qrBoxTitle:"📱 Carica la foto dal telefono",
+   qrBoxSub:"Scansiona il codice e scegli la foto.",
+   qrWaiting:"In attesa della foto...",
+   step2:"Passo 2 · Il tuo timbro",
+   thresholdLabel:"Dettaglio:",
+   print:"Stampa il timbro",
+   startAgain:"Ricomincia",
+   aiLoading:"Creazione del tuo timbro…",
+   aiRetrying:"Nuovo tentativo…",
+   aiErrTitle:"Non siamo riusciti a creare il ritratto",
+   aiErrMsg:"Il servizio non risponde. Riprova.",
+   tmTitle:"Vuoi stampare il tuo timbro?",
+   tmMsg:"Il tempo di modifica è scaduto.",
+   doneTitle:"Buon Cammino!",
+   doneSub:"Paga e ritira il tuo timbro al banco.",
+   finish:"Termina",
+   goToScreen2:"👉 VAI ALLO SCHERMO 2",
+   opt1:"Timbro 1",
+   opt2:"Timbro 2",
+   opt3:"Timbro 3",
+   opt4:"Timbro 4",
+   lblChooseColor:"👉 Colore:",
+   lblChooseStamp:"👉 Timbro:",
+   lblPickup:"🕒 Ritiro:",
+   pickupNow:"⚡ Subito",
+   pickupTomorrow:"📅 Ritiro domani",
+   privacyConsent:"Acconsento al trattamento della mia foto per creare il timbro (protezione dei dati)",
+   tmrPhoto:"Foto tra",
+   tmrEdit:"Tempo a disposizione",
+   camErrTitle:"Impossibile aprire la fotocamera"}
 };
 let LANG = CONFIG.DEFAULT_LANG;
 const T = k => (I18N[LANG] && I18N[LANG][k]) || I18N.es[k] || k;
@@ -713,7 +743,7 @@ de:["Gestalte deinen Stempel","Farbe","Design","Dein fertiger Stempel","Anzahl",
 fr:["Personnalise ton timbre","Couleur","Motif","Ton timbre prêt à commander","Quantité","Temps d’attente","À confirmer au comptoir","J’accepte l’utilisation de ma photo pour créer mon timbre","Commander avec obligation de paiement","Commande reçue. Paie et récupère ton timbre au comptoir.","Prix de test : à confirmer"],
 pt:["Personaliza o teu selo","Cor","Design","O teu selo pronto a encomendar","Quantidade","Tempo de espera","A confirmar no balcão","Aceito a utilização da minha foto para criar o selo","Encomendar com obrigação de pagamento","Pedido recebido. Paga e recolhe o selo no balcão.","Preço de teste: por confirmar"],
 cn:["定制你的印章","颜色","图案","你的印章，准备下单","数量","等待时间","请在柜台确认","我同意使用照片制作印章","下单并承担付款义务","订单已收到，请到柜台付款领取。","测试价格：待确认"],
-ua:["Налаштуй свою печатку","Колір","Дизайн","Твоя печатка готова до замовлення","Кількість","Час очікування","Уточни біля стійки","Погоджуюся на використання фото для створення печатки","Замовити із зобов’язанням оплатити","Замовлення прийнято. Оплати й забери печатку біля стійки.","Тестова ціна: потребує підтвердження"]};
+it:["Personalizza il tuo timbro","Colore","Design","Il tuo timbro è pronto per essere ordinato","Quantità","Tempo di attesa","Da confermare al banco","Acconsento all’utilizzo della mia foto per creare il timbro","Ordina con obbligo di pagamento","Ordine ricevuto. Paga e ritira il tuo timbro al banco.","Prezzo di prova: da confermare"]};
 const N=k=>(NEW_ROWS[LANG]||NEW_ROWS.es)[NEW_KEYS.indexOf(k)]||k;
 const PRICES={1:400,2:800,3:1100,4:1400,5:1800};
 const APPROVED_PRICES=new Set([1,2,3,4,5]);
@@ -729,13 +759,14 @@ function getFrameMetrics(frameIdx){
 function setLang(l){
   LANG=l;
   document.documentElement.lang=l;
+  $('timer2').setAttribute('aria-label',l==='it'?'2 minuti':'2 minutos');
   const btns=document.querySelectorAll('.lang-btn');
   for(let i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].dataset.lang===l);
   const els=document.querySelectorAll('[data-t]');
   for(let i=0;i<els.length;i++) els[i].textContent=T(els[i].getAttribute('data-t'));
   document.querySelectorAll("[data-v]").forEach(el=>{el.textContent=V(el.dataset.v);});
   document.querySelectorAll("[data-new]").forEach(el=>{el.textContent=N(el.dataset.new);});
-  const notices={es:"Tu foto se enviará al servicio de IA para preparar el retrato.",gb:"Your photo will be sent to the AI service to prepare your portrait.",de:"Dein Foto wird an den KI-Dienst gesendet, um dein Porträt zu erstellen.",fr:"Ta photo sera envoyée au service d’IA pour créer ton portrait.",pt:"A tua foto será enviada ao serviço de IA para criar o retrato.",cn:"照片将发送到人工智能服务以生成肖像。",ua:"Твоє фото буде надіслано до сервісу ШІ для створення портрета."};
+  const notices={es:"Tu foto se enviará al servicio de IA para preparar el retrato.",gb:"Your photo will be sent to the AI service to prepare your portrait.",de:"Dein Foto wird an den KI-Dienst gesendet, um dein Porträt zu erstellen.",fr:"Ta photo sera envoyée au service d’IA pour créer ton portrait.",pt:"A tua foto será enviada ao serviço de IA para criar o retrato.",cn:"照片将发送到人工智能服务以生成肖像。",it:"La tua foto verrà inviata al servizio di intelligenza artificiale per creare il tuo ritratto."};
   $('earlyPhotoNotice').textContent=notices[LANG]||notices.es;
   buildCards();
   updateCards();
@@ -1205,7 +1236,7 @@ function refreshWaitEstimate(){
     const d=await r.json();
     if(epoch!==waitEpoch||S.screen!=='sReview')return;
     if(!r.ok||!d.ok||!Number.isInteger(d.minutes)||d.minutes<1)throw Error('estimate unavailable');
-    const units={cn:' 分钟',ua:' хв',es:' min',gb:' min',de:' Min.',fr:' min',pt:' min'};
+    const units={cn:' 分钟',it:' min',es:' min',gb:' min',de:' Min.',fr:' min',pt:' min'};
     el.textContent='≈ '+d.minutes+(units[LANG]||' min');
   }).catch(()=>{if(epoch===waitEpoch&&S.screen==='sReview')el.textContent=N('waitPending');}).finally(()=>clearTimeout(timeout));
 }
